@@ -15,7 +15,6 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { getParticipantSession } from "@/lib/auth/participant-session";
 import { eventTitle } from "@/lib/config";
-import { getActiveParticipantNames } from "@/lib/db/participants";
 import { cn } from "@/lib/utils";
 
 export default function Home() {
@@ -40,8 +39,6 @@ async function HomeCard() {
   const session = await getParticipantSession();
   if (session) redirect("/pick");
 
-  const participants = await getActiveParticipantNames();
-
   return (
     <Card className="relative w-full max-w-lg border-gold/25 bg-cream text-pine-soft shadow-[0_30px_90px_-25px_rgba(0,0,0,0.8)]">
       <CardHeader className="items-center gap-3 text-center">
@@ -50,16 +47,16 @@ async function HomeCard() {
           {eventTitle}
         </p>
         <CardTitle className="text-3xl leading-tight text-balance sm:text-4xl">
-          Who&apos;s ready to be a Secret Santa?
+          Ready for your Secret Santa?
         </CardTitle>
         <CardDescription className="max-w-sm text-pine-soft/70">
-          Pick your name, enter your 4-digit code, and step into the Christmas
-          carousel.
+          Enter the 4-digit code you received when you registered and step into
+          the Christmas carousel.
         </CardDescription>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-5 pb-7">
-        <ParticipantLoginForm participants={participants} />
+        <ParticipantLoginForm />
 
         <div className="flex flex-col items-center gap-3 border-t border-pine-soft/10 pt-5 text-center">
           <p className="text-sm text-pine-soft/65">

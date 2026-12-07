@@ -14,8 +14,10 @@
 - Access codes: unique 4-digit numeric, **stored recoverable** (plain text column) so
   the admin can look a code up and hand it back. This is a deliberate tradeoff; the
   code is never sent to the browser except to the admin panel and never logged.
-  Brute force protection: count failed attempts per participant; after 5 failures lock
-  for 15 minutes (columns `failed_attempts`, `locked_until`). Generic error messages.
+  Participant login is **code-only**: no participant names are listed, and an invalid
+  code gets a generic error. This is an accepted tradeoff for a small office game;
+  the `failed_attempts`/`locked_until` columns remain in the schema but are not used
+  by the code-only login.
 - Registration consent: `budget_consent`, `consent_amount_lkr` and `consented_at` are
   stored server-side at registration; the checkbox is required.
 - Photos: private bucket `participant-photos`. A signed URL (5 min TTL) is generated on
@@ -92,7 +94,7 @@ once as giver and once as receiver.
 ## Routes
 ```
 /register              public self-registration (name + consent -> 4-digit code)
-/                      participant login (name picker + 4-digit code)
+/                      participant login (4-digit code only, no name list)
 /pick                  carousel + reveal (requires participant session)
 /admin/login           admin login
 /admin                 dashboard: counts, draw status, reveal progress (no pairings)

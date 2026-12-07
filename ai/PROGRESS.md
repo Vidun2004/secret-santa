@@ -8,7 +8,7 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
 | 0     | Project setup and theme foundation     | CONFIRMED   | 2026-12-07        |
 | 1     | Database, storage and security         | CONFIRMED   | 2026-12-07        |
 | 2     | Admin login and participant management | CONFIRMED   | 2026-12-07        |
-| 3     | Participant login (name + access code) | READY FOR USER TEST |            |
+| 3     | Participant login (4-digit code only) | READY FOR USER TEST |            |
 | 4     | Draw engine                            | NOT STARTED |                   |
 | 5     | Curved mystery carousel component      | NOT STARTED |                   |
 | 6     | Picker page and reveal flow            | NOT STARTED |                   |
@@ -174,21 +174,19 @@ create the admin user in Supabase Auth and list that email in `ADMIN_EMAILS`.
 ### Phase 3 — READY FOR USER TEST (2026-12-07)
 
 **What changed**
-- `/` is now the participant login: a searchable list of **active** participant
-  names (names only, no photos/codes) and a 4-digit code field with a numeric
-  mobile keypad. It redirects to `/pick` when a valid session already exists and
-  keeps the `/register` and admin sign-in links visible.
-- `lib/db/participants.ts`: active name list plus an active-participant lookup
-  used to validate sessions (inactive/deleted participants are rejected).
-- `lib/actions/participant-login.ts`:
-  - normalizes the code and compares it in constant time with
-    `crypto.timingSafeEqual`;
-  - increments `failed_attempts` on every failure and locks for 15 minutes at
-    the 5th failure; expired locks start a fresh count;
-  - returns a generic “Name or code is incorrect.” message, or a clear message
-    with the remaining lock minutes;
-  - resets the counters on success, sets the signed session cookie and
-    redirects to `/pick`.
+- `/` is now the participant login: **only a 4-digit code field** with a
+  numeric mobile keypad. No registered names, photos or codes are listed, so
+  visitors cannot see who has joined. It redirects to `/pick` when a valid
+  session already exists and keeps the `/register` and admin sign-in links
+  visible.
+- `lib/db/participants.ts`: active-participant lookup by unique access code
+  (login) and by id (session validation). Inactive/deleted participants are
+  rejected.
+- `lib/actions/participant-login.ts`: normalizes the code, looks up the active
+  participant by `access_code`, returns a generic incorrect-code message when
+  there is no match, then sets the signed session cookie and redirects to
+  `/pick`. Code-only login is an accepted tradeoff for this small game; the
+  `failed_attempts`/`locked_until` columns are no longer used by login.
 - `lib/auth/participant-token.ts`: `jose` HS256 session sign/verify (7 days,
   participant id only). `lib/auth/participant-session.ts`: create, get,
   require and clear the httpOnly/secure-in-prod/sameSite=lax cookie.
@@ -209,7 +207,7 @@ characters and is used by participant sessions.
 - Production smoke check (`next start`): `/`, `/register` and `/admin/login`
   return 200; `/pick` returns 307 to `/` when signed out; admin routes still
   redirect (307) to `/admin/login`. `npm run test:db` still passes.
-- A temporary signed-cookie check confirmed `/pick` renders the participant name
-  for a valid session and redirects to `/` when the token is tampered with.
-- Known issues: none in the code; manual login/lockout checks still need your
-  confirmation.
+- A temporary end-to-end check confirmed the home page does not expose
+  registered names, code-only login redirects to `/pick`, the session shows the
+  correct name, and a wrong code is rejected.
+- Known issues: none in the code; manual UI checks still need your confirmation.

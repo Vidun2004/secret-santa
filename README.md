@@ -1,8 +1,8 @@
 # Secret Santa
 
 Internal company Secret Santa web app. Participants join through a shareable
-registration link, receive a unique 4-digit access code, and log in with their
-name + code. They then spin a Christmas themed 3D carousel of mystery gift cards
+registration link, receive a unique 4-digit access code, and log in with that
+code only. They then spin a Christmas themed 3D carousel of mystery gift cards
 to reveal who they are Secret Santa for. The admin manages the list and can
 recover any access code.
 

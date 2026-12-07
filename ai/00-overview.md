@@ -8,13 +8,13 @@ shareable link.
 - **Admin**: manages participants (edit/remove/upload photo), can view/recover a
   participant's access code, starts the draw, sees who has revealed (NOT who got whom).
 - **Participant**: registers with name + budget consent (gets a unique 4-digit code),
-  logs in with name + code, picks (reveals) their person once, can come back later and
+  logs in with that code only, picks (reveals) their person once, can come back later and
   see the same result again.
 
 ## Core experience
 1. Participant opens the shared registration link, enters their name, and agrees to the
    LKR 3000 gift budget. They receive a unique 4-digit access code (keep it secret).
-2. Participant opens the web app, picks their name from a list, enters their 4-digit code.
+2. Participant opens the web app and enters their 4-digit code (no names are listed).
 3. They see a curved 3D carousel of identical **mystery gift cards** (nobody's
    face or name is visible).
 4. They drag/spin it (or press a "Pick" button). It slows down and lands on a card.
@@ -34,7 +34,8 @@ shareable link.
 - **Registration** = shareable link `/register`; participant enters a unique name and
   must consent to spend up to **LKR 3000** (consent + timestamp stored). On success
   they receive a **unique 4-digit numeric access code** (recoverable by the admin).
-- **Participant login** = pick name + 4-digit code.
+- **Participant login** = unique 4-digit code only. The registered-names list is never
+  shown, so nobody can see who has joined.
 - Names are unique and can only be changed by the admin after registration.
 - Registration, editing and deletion are blocked while `draw_status = 'drawn'`
   (the cycle must stay valid; a full reset is required first).

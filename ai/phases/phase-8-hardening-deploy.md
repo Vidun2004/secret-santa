@@ -8,7 +8,8 @@ Safe, deployed, documented.
    - service role key only in server code (`grep` the client bundle / repo for it),
    - RLS enabled on all tables, anon key can read nothing,
    - no pairing data in any client-facing response before reveal,
-   - access codes stored recoverably by design, never logged, lock-out works,
+   - access codes stored recoverably by design, never logged; code-only login is an
+     accepted tradeoff for a small office game,
    - cookies httpOnly/secure/sameSite, `SESSION_SECRET` strong,
    - security headers (CSP reasonably tight for three.js, X-Frame-Options, Referrer-Policy),
    - dev routes (`/dev/*`, `/api/dev/*`) are not reachable in production.

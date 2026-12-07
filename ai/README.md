@@ -2,9 +2,9 @@
 
 You are building **Secret Santa**, a small web app for a company. Participants
 join through a shareable `/register` link (name + LKR 3000 budget consent) and
-receive a unique 4-digit access code. Each participant logs in with their name +
-code, spins a Christmas themed 3D carousel of mystery gift cards, and it reveals
-who they are the Secret Santa for.
+receive a unique 4-digit access code. Each participant logs in with that code
+only. They spin a Christmas themed 3D carousel of mystery gift cards, and it
+reveals who they are the Secret Santa for.
 
 ## Read these first (in order)
 1. `ai/00-overview.md`: what we are building, stack, decisions already made
