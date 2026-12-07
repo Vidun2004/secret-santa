@@ -1,0 +1,149 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-playfair);
+    --font-sans: var(--font-inter);
+
+    /* Christmas palette (see ai/02-design-system.md) */
+    --color-pine: var(--pine);
+    --color-pine-deep: var(--pine-deep);
+    --color-pine-soft: var(--pine-soft);
+    --color-cream: var(--cream);
+    --color-gold: var(--gold);
+    --color-santa-red: var(--santa-red);
+    --color-snow: var(--snow);
+
+    /* shadcn tokens */
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    /* Brand palette */
+    --pine: #0b2a22;
+    --pine-deep: #06160f;
+    --pine-soft: #12352b;
+    --cream: #fff6e5;
+    --gold: #f2c14e;
+    --santa-red: #c62828;
+    --snow: #ffffff;
+
+    /* Dark festive theme is the default (html has the `dark` class). */
+    --background: var(--pine-deep);
+    --foreground: var(--cream);
+    --card: var(--cream);
+    --card-foreground: var(--pine-soft);
+    --popover: var(--cream);
+    --popover-foreground: var(--pine-soft);
+    --primary: var(--santa-red);
+    --primary-foreground: var(--cream);
+    --secondary: #164437;
+    --secondary-foreground: var(--cream);
+    --muted: #efe3cc;
+    --muted-foreground: #4f6b5f;
+    --accent: var(--gold);
+    --accent-foreground: var(--pine-soft);
+    --destructive: #ff7a70;
+    --border: #1d4438;
+    --input: #2a4a3f;
+    --ring: var(--gold);
+    --chart-1: var(--gold);
+    --chart-2: var(--santa-red);
+    --chart-3: #2f8f6b;
+    --chart-4: #a7c4b5;
+    --chart-5: #efe3cc;
+    --radius: 0.75rem;
+    --sidebar: var(--pine);
+    --sidebar-foreground: var(--cream);
+    --sidebar-primary: var(--santa-red);
+    --sidebar-primary-foreground: var(--cream);
+    --sidebar-accent: #164437;
+    --sidebar-accent-foreground: var(--cream);
+    --sidebar-border: #1d4438;
+    --sidebar-ring: var(--gold);
+}
+
+.dark {
+    color-scheme: dark;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    html {
+        @apply font-sans;
+        text-rendering: optimizeLegibility;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+        background-image:
+            radial-gradient(
+                1100px 640px at 50% -12%,
+                color-mix(in oklab, var(--pine-soft) 82%, white 18%) 0%,
+                transparent 62%
+            ),
+            linear-gradient(180deg, var(--pine) 0%, var(--pine-deep) 100%);
+        background-attachment: fixed;
+        min-height: 100svh;
+    }
+
+    h1,
+    h2,
+    h3 {
+        @apply font-heading tracking-tight;
+    }
+
+    ::selection {
+        background-color: var(--gold);
+        color: var(--pine-soft);
+    }
+
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
+}

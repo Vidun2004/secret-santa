@@ -1,0 +1,109 @@
+# Architecture
+
+## Security model (most important part)
+- The browser never talks to the database directly for app data. All reads/writes go
+  through **server actions / route handlers** that use the Supabase **service role**
+  client (server-only file, e.g. `lib/supabase/admin.ts` with `import "server-only"`).
+- Tables have RLS **enabled with no policies for anon/authenticated**, so the public
+  API key can read nothing. (The admin panel also goes through server code.)
+- Admin = a Supabase Auth user (email + password) whose email is in an allowlist
+  (`ADMIN_EMAILS` env var) or flagged in `app_metadata`. Check this on the server for
+  every admin action and in middleware for `/admin/*`.
+- Participant session = signed, httpOnly, secure, sameSite=lax cookie (use `jose`)
+  containing only `participantId` and expiry. Verify on every server action.
+- PINs: 6 digits, stored hashed (bcrypt via `bcryptjs`, or argon2). Never log PINs.
+  Show the plain PIN to the admin only once at creation/reset.
+- Brute force protection: count failed attempts per participant; after 5 failures lock
+  for 15 minutes (columns `failed_attempts`, `locked_until`). Generic error messages.
+- Photos: private bucket `participant-photos`. A signed URL (60 s TTL) is generated on
+  the server **only** when a participant reveals/re-views their own pick. The admin panel
+  may create signed URLs for thumbnails of participants it manages.
+- The draw table (who -> whom) is never selected by any client-facing query except
+  "my own pick".
+
+## Data model
+
+```sql
+participants (
+  id uuid pk default gen_random_uuid(),
+  name text not null unique,
+  department text,                       -- optional, display only
+  photo_path text,                       -- path inside private bucket
+  pin_hash text not null,
+  failed_attempts int not null default 0,
+  locked_until timestamptz,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+)
+
+draw_assignments (
+  giver_id uuid not null references participants(id) on delete cascade,
+  receiver_id uuid not null references participants(id) on delete cascade,
+  revealed_at timestamptz,               -- null until giver reveals
+  created_at timestamptz not null default now(),
+  primary key (giver_id),
+  unique (receiver_id),
+  check (giver_id <> receiver_id)
+)
+
+app_settings (                           -- single row (id = 1)
+  id int primary key default 1 check (id = 1),
+  event_title text not null default 'Secret Santa',
+  draw_status text not null default 'open'
+    check (draw_status in ('open','drawn')),
+  drawn_at timestamptz
+)
+```
+
+Storage: private bucket `participant-photos`, max ~2 MB per file, allowed
+`image/jpeg, image/png, image/webp`.
+
+## Draw algorithm (predetermined single cycle)
+Triggered by the admin ("Start draw") on the server only:
+1. Load active participants. Require **at least 3** (with 2 it is just a swap, still valid
+   but warn; with <2 refuse).
+2. Shuffle with Fisher-Yates using `crypto.randomInt` (not `Math.random`).
+3. Assign `shuffled[i] -> shuffled[(i + 1) % n]`. This is a single cycle, so nobody
+   gets themselves and everybody is a receiver exactly once.
+4. Insert all rows in **one transaction** (Postgres function / RPC) and set
+   `draw_status = 'drawn'`. If the draw already exists, refuse unless the admin
+   explicitly resets it (confirm dialog; reset deletes all assignments).
+5. Adding/removing participants after the draw is **blocked** (or requires a full reset)
+   so the cycle stays valid.
+
+Unit-test step 2 to 3: for many random sizes, assert no self-assignment, every id appears
+once as giver and once as receiver.
+
+## Reveal flow
+- `getMyPickStatus()`: returns `{ status: 'not_drawn' | 'ready' | 'revealed' }` and, only
+  when `revealed`, the pick details.
+- `revealMyPick()`: server action. Idempotent. Sets `revealed_at` if null and returns
+  `{ name, department, photoUrl (signed) }` for the caller's receiver only.
+- The carousel animation is purely visual. It lands on a random card index chosen on the
+  client; the result shown comes from the server response.
+
+## Routes
+```
+/                      participant login (name picker + PIN)
+/pick                  carousel + reveal (requires participant session)
+/admin/login           admin login
+/admin                 dashboard: counts, draw status, reveal progress (no pairings)
+/admin/participants    list, add, edit, delete, upload photo, reset PIN
+/admin/draw            start draw / reset draw
+/dev/carousel          (dev only, phase 5) standalone carousel test page
+```
+
+## Suggested structure
+```
+app/(public)/page.tsx
+app/(public)/pick/page.tsx
+app/admin/(auth)/login/page.tsx
+app/admin/(protected)/...
+components/ui/*        (shadcn)
+components/carousel/*  (phase 5)
+components/theme/*     (snow, garland, etc.)
+lib/supabase/{admin,server,browser}.ts
+lib/auth/{participant-session,admin-guard}.ts
+lib/draw/{generate,generate.test}.ts
+supabase/migrations/*.sql
+```
