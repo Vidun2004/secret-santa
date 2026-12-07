@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function PickPage() {
   return (
-    <section className="flex flex-1 items-center justify-center px-4 py-10 sm:py-14">
+    <section className="flex flex-1 items-center justify-center px-4 py-5 sm:py-6">
       <Suspense fallback={<PickCardSkeleton />}>
         <PickContent />
       </Suspense>
@@ -38,15 +38,14 @@ async function PickContent() {
 
 function PickCardSkeleton() {
   return (
-    <div className="w-full max-w-xl rounded-2xl border-2 border-ink bg-cream p-6 shadow-[8px_8px_0px_0px_var(--ink)]">
-      <div className="flex flex-col items-center gap-3">
-        <Skeleton className="h-4 w-28" />
-        <Skeleton className="h-9 w-52" />
-        <Skeleton className="h-4 w-72" />
+    <div className="w-full max-w-2xl rounded-xl border-2 border-ink bg-cream p-5 shadow-[6px_6px_0px_0px_var(--ink)]">
+      <div className="flex flex-col items-center gap-2">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-8 w-48" />
       </div>
-      <Skeleton className="mt-6 h-64 w-full rounded-xl" />
-      <div className="mt-5 flex justify-center">
-        <Skeleton className="h-12 w-52" />
+      <Skeleton className="mt-4 h-56 w-full rounded-xl sm:h-72" />
+      <div className="mt-4 flex justify-center">
+        <Skeleton className="h-11 w-48" />
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { EyeOff, Gift, LogOut, Sparkles, Wand2 } from "lucide-react";
+import { Gift, LogOut } from "lucide-react";
 import { logoutParticipantAction } from "@/app/pick/actions";
 import { MysteryCarousel } from "@/components/carousel/MysteryCarousel";
 import type { MysteryCarouselHandle } from "@/components/carousel/types";
@@ -73,28 +73,20 @@ export function PickExperience({
   if (view.status === "revealed") {
     return (
       <Reveal className="w-full max-w-xl">
-        <Card className="w-full overflow-visible bg-cream text-pine-soft">
-          <CardHeader className="items-center gap-3 px-6 pt-10 pb-0 text-center sm:px-8">
-            <p className="inline-flex rounded-md border-2 border-ink bg-gold/30 px-3 py-1 text-[11px] font-black tracking-[0.16em] text-pine-soft shadow-[2px_2px_0px_0px_var(--ink)]">
-              {eventTitle}
-            </p>
-            <CardTitle className="text-3xl leading-tight sm:text-4xl">
-              Your Secret Santa pick
-            </CardTitle>
-            <CardDescription className="max-w-sm text-[15px] leading-6 font-medium text-pine-soft/75">
-              Hi {participantName}. This is the person you&apos;re gifting.
-            </CardDescription>
+        <Card className="w-full bg-cream text-pine-soft">
+          <CardHeader className="items-center gap-2 px-5 pt-5 pb-0 text-center sm:px-6">
+            <p className="text-[11px] font-black tracking-[0.16em] text-pine-soft/60">{eventTitle}</p>
+            <CardTitle className="text-3xl leading-tight sm:text-4xl">Your pick, {participantName}</CardTitle>
           </CardHeader>
 
-          <CardContent className="flex flex-col items-center gap-6 px-6 pt-6 pb-8 sm:px-8">
+          <CardContent className="flex flex-col items-center gap-4 px-5 pt-4 pb-5 sm:px-6">
             <RevealCard
               pick={view.pick}
               replayToken={replayToken}
               onReplay={() => setReplayToken((token) => token + 1)}
             />
-
             <form action={logoutParticipantAction}>
-              <Button type="submit" variant="ghost" className="gap-2 text-pine-soft/70 hover:text-pine-soft">
+              <Button type="submit" variant="ghost" size="sm" className="gap-2 text-pine-soft/65 hover:text-pine-soft">
                 <LogOut className="size-4" aria-hidden="true" />
                 Sign out
               </Button>
@@ -107,22 +99,20 @@ export function PickExperience({
 
   if (view.status === "not_drawn" || view.status === "unavailable") {
     return (
-      <Reveal className="w-full max-w-lg">
+      <Reveal className="w-full max-w-md">
         <Card className="w-full bg-cream text-pine-soft">
-          <CardHeader className="items-center gap-4 px-6 pt-10 pb-0 text-center sm:px-8">
-            <div className="flex size-14 items-center justify-center rounded-xl border-2 border-ink bg-gold text-pine-soft shadow-[3px_3px_0px_0px_var(--ink)]">
-              <Sparkles className="size-7" aria-hidden="true" />
+          <CardHeader className="items-center gap-3 px-6 pt-6 pb-0 text-center">
+            <div className="flex size-12 items-center justify-center rounded-xl border-2 border-ink bg-gold text-pine-soft shadow-[3px_3px_0px_0px_var(--ink)]">
+              <Gift className="size-6" aria-hidden="true" />
             </div>
             <CardTitle className="text-3xl">
-              {view.status === "not_drawn" ? "The draw hasn\u2019t started yet" : "Your pairing isn\u2019t ready yet"}
+              {view.status === "not_drawn" ? "Draw not started yet" : "Pairing not ready"}
             </CardTitle>
-            <CardDescription className="max-w-sm text-[15px] leading-6 font-medium text-pine-soft/75">
-              {view.status === "not_drawn"
-                ? "Check back soon. The admin is still getting everyone ready."
-                : "Ask the admin to check the draw, then refresh this page."}
+            <CardDescription className="text-sm font-medium text-pine-soft/70">
+              {view.status === "not_drawn" ? "Check back soon." : "Ask the admin, then refresh."}
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex justify-center px-6 pt-6 pb-8 sm:px-8">
+          <CardContent className="flex justify-center px-6 pt-5 pb-6">
             <form action={logoutParticipantAction}>
               <Button type="submit" variant="outline" className="gap-2 bg-white">
                 <LogOut className="size-4" aria-hidden="true" />
@@ -136,26 +126,21 @@ export function PickExperience({
   }
 
   return (
-    <Reveal className="w-full max-w-3xl">
-      <Card className="relative w-full overflow-visible bg-cream text-pine-soft">
-        <div aria-hidden="true" className="absolute -top-4 left-8 z-10 rounded-md border-2 border-ink bg-santa-red px-3 py-1 text-xs font-black tracking-wide text-cream shadow-[3px_3px_0px_0px_var(--ink)]">
-          <span className="flex items-center gap-1.5"><Gift className="size-3.5" /> Your turn</span>
-        </div>
-        <CardHeader className="items-center gap-3 px-6 pt-10 pb-0 text-center sm:px-8">
-          <p className="inline-flex rounded-md border-2 border-ink bg-gold/30 px-3 py-1 text-[11px] font-black tracking-[0.16em] text-pine-soft shadow-[2px_2px_0px_0px_var(--ink)]">
-            {eventTitle}
-          </p>
-          <CardTitle className="text-3xl leading-tight sm:text-5xl">
+    <Reveal className="w-full max-w-2xl">
+      <Card className="relative w-full bg-cream text-pine-soft">
+        <CardHeader className="items-center gap-2 px-5 pt-5 pb-0 text-center sm:px-6">
+          <p className="text-[11px] font-black tracking-[0.16em] text-pine-soft/60">{eventTitle}</p>
+          <CardTitle className="text-3xl leading-tight sm:text-4xl">
             Ready, <span className="text-santa-red">{participantName}</span>?
           </CardTitle>
-          <CardDescription className="max-w-md text-[15px] leading-6 font-medium text-pine-soft/75">
-            Spin the carousel to reveal who you&apos;re Secret Santa for.
+          <CardDescription className="text-sm font-medium text-pine-soft/70">
+            Spin the carousel and reveal your pick.
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="flex flex-col items-center gap-5 px-6 pt-6 pb-8 sm:px-8">
+        <CardContent className="flex flex-col items-center gap-4 px-5 pt-4 pb-5 sm:px-6">
           <motion.div
-            className="relative h-[320px] w-full overflow-hidden rounded-xl border-2 border-ink bg-[radial-gradient(circle_at_50%_18%,rgba(242,193,78,0.18),transparent_52%),linear-gradient(180deg,#123f33,#071a14)] shadow-[5px_5px_0px_0px_var(--ink)] sm:h-[400px]"
+            className="relative h-[38svh] min-h-[240px] max-h-[360px] w-full overflow-hidden rounded-xl border-2 border-ink bg-[radial-gradient(circle_at_50%_18%,rgba(242,193,78,0.18),transparent_52%),linear-gradient(180deg,#123f33,#071a14)] shadow-[4px_4px_0px_0px_var(--ink)]"
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.35 }}
@@ -169,22 +154,17 @@ export function PickExperience({
             </Alert>
           ) : null}
 
-          <Button type="button" size="lg" onClick={() => void reveal()} disabled={busy} className="h-12 gap-2 px-8 text-base">
-            <Wand2 className="size-4" aria-hidden="true" />
-            {busy ? "Picking..." : "Pick my Secret Santa"}
-          </Button>
-
-          <p className="flex items-center gap-2 rounded-md border-2 border-ink/15 bg-white/70 px-3 py-1.5 text-xs font-semibold text-pine-soft/70">
-            <EyeOff className="size-3.5" aria-hidden="true" />
-            Only you can see your result.
-          </p>
-
-          <form action={logoutParticipantAction}>
-            <Button type="submit" variant="ghost" size="sm" className="gap-2 text-pine-soft/60 hover:text-pine-soft">
-              <LogOut className="size-4" aria-hidden="true" />
-              Sign out
+          <div className="flex w-full items-center justify-between gap-3">
+            <form action={logoutParticipantAction}>
+              <Button type="submit" variant="ghost" size="sm" className="gap-2 text-pine-soft/60 hover:text-pine-soft">
+                <LogOut className="size-4" aria-hidden="true" />
+                Sign out
+              </Button>
+            </form>
+            <Button type="button" size="lg" onClick={() => void reveal()} disabled={busy} className="min-w-48">
+              {busy ? "Picking..." : "Pick my Secret Santa"}
             </Button>
-          </form>
+          </div>
         </CardContent>
       </Card>
     </Reveal>

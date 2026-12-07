@@ -1,21 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import "./globals.css";
+import { FestiveBackground } from "@/components/layout/festive-background";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Snowfall } from "@/components/layout/snowfall";
 import { appName } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
-const inter = Inter({
+const body = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-body",
   display: "swap",
 });
 
-const playfair = Playfair_Display({
+const heading = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-playfair",
+  variable: "--font-heading-font",
   display: "swap",
 });
 
@@ -52,17 +53,18 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#06160f",
+  themeColor: "#0a2a21",
   colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={cn("dark", inter.variable, playfair.variable)}>
-      <body className="flex min-h-svh flex-col antialiased">
+    <html lang="en" className={cn("dark", body.variable, heading.variable)}>
+      <body className="flex min-h-svh flex-col overflow-x-hidden antialiased">
+        <FestiveBackground />
         <Snowfall />
         <SiteHeader />
-        <main className="relative z-10 flex flex-1 flex-col">{children}</main>
+        <main className="relative z-10 flex min-h-0 flex-1 flex-col">{children}</main>
         <SiteFooter />
       </body>
     </html>

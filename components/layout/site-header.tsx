@@ -21,34 +21,30 @@ async function SiteHeaderData() {
 function SiteHeaderView({ title }: { title: string }) {
   return (
     <header className="sticky top-0 z-40 border-b-2 border-ink bg-[#0d3328]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-18 w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
         <Link
           href="/"
-          className="group flex items-center gap-3 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-gold/60"
+          className="group flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-gold/60"
         >
-          <div className="rounded-lg border-2 border-ink bg-cream p-1 shadow-[3px_3px_0px_0px_var(--gold)] transition-transform duration-150 group-hover:-translate-y-0.5">
-            <Logo />
+          <div className="rounded-lg border-2 border-ink bg-cream p-1 shadow-[2px_2px_0px_0px_var(--gold)] transition-transform duration-150 group-hover:-translate-y-0.5">
+            <Logo className="size-8" />
           </div>
           <span className="flex flex-col leading-none">
-            <span className="text-sm font-black tracking-tight text-cream sm:text-base">
+            <span className="text-sm font-black tracking-tight text-cream sm:text-[15px]">
               {companyName} <span className="text-gold">Secret Santa</span>
             </span>
-            <span className="mt-1 text-[11px] font-semibold tracking-[0.14em] text-cream/70">
+            <span className="mt-0.5 text-[10px] font-semibold tracking-[0.14em] text-cream/65">
               {title}
             </span>
           </span>
         </Link>
 
-        <span className="hidden items-center gap-2 rounded-md border-2 border-ink bg-gold px-3 py-1.5 text-xs font-bold text-pine-soft shadow-[3px_3px_0px_0px_var(--ink)] sm:inline-flex">
-          <span className="size-2 rounded-full bg-santa-red" aria-hidden="true" />
-          Keep it a surprise
+        <span className="hidden rounded-md border-2 border-ink bg-gold/90 px-2.5 py-1 text-[11px] font-bold text-pine-soft shadow-[2px_2px_0px_0px_var(--ink)] sm:inline-flex">
+          {title}
         </span>
       </div>
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none flex h-3 w-full border-t-2 border-ink"
-      >
+      <div aria-hidden="true" className="pointer-events-none flex h-2 w-full border-t-2 border-ink">
         {Array.from({ length: 32 }, (_, index) => (
           <span
             key={index}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { KeyRound } from "lucide-react";
 import {
   loginParticipant,
   type ParticipantLoginState,
@@ -19,10 +18,10 @@ export function ParticipantLoginForm() {
   const [code, setCode] = useState("");
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form action={formAction} className="flex flex-col gap-4">
       <div className="space-y-2">
-        <Label htmlFor="access-code" className="text-sm font-black text-pine-soft">
-          Your 4-digit code
+        <Label htmlFor="access-code" className="sr-only">
+          4-digit code
         </Label>
         <Input
           id="access-code"
@@ -39,10 +38,10 @@ export function ParticipantLoginForm() {
           placeholder="0000"
           aria-invalid={state.error ? true : undefined}
           aria-describedby="access-code-hint"
-          className="h-16 bg-white text-center font-mono text-4xl font-bold tracking-[0.35em] text-pine-soft placeholder:text-pine-soft/20"
+          className="h-14 bg-white text-center font-mono text-3xl font-bold tracking-[0.35em] text-pine-soft placeholder:text-pine-soft/20"
         />
-        <p id="access-code-hint" className="text-xs font-medium leading-5 text-pine-soft/65">
-          Use the code you got after registering. Leading zeros count.
+        <p id="access-code-hint" className="text-center text-xs font-medium text-pine-soft/60">
+          4-digit code. Leading zeros count.
         </p>
       </div>
 
@@ -56,10 +55,9 @@ export function ParticipantLoginForm() {
         type="submit"
         size="lg"
         disabled={pending || code.length !== 4}
-        className="h-12 gap-2 text-base"
+        className="h-11 w-full"
       >
-        <KeyRound className="size-4" aria-hidden="true" />
-        {pending ? "Checking code..." : "Unlock my pick"}
+        {pending ? "Checking..." : "Continue"}
       </Button>
     </form>
   );
