@@ -35,7 +35,45 @@ full list:
 | `ADMIN_EMAILS` | Comma separated admin allowlist |
 | `NEXT_PUBLIC_COMPANY_NAME` | Company name used in the branding |
 
-Supabase setup instructions will be added in Phase 1.
+## Supabase setup
+
+You need a Supabase project (free tier is fine). The app never talks to the
+database directly from the browser: all access goes through server code using
+the service role key, and RLS is enabled with no public policies.
+
+1. Create a project at https://supabase.com/dashboard.
+2. In **Project Settings → API**, copy the **Project URL**, **anon public key**
+   and **service_role secret key** into `.env.local`:
+
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key>
+   SUPABASE_SERVICE_ROLE_KEY=<service role key>
+   ```
+
+   The service role key is server-only. Never expose it with a
+   `NEXT_PUBLIC_*` name or import it into a client component.
+
+3. Open the **SQL Editor** and run the migration files in order, one at a time:
+
+   | Order | File | What it does |
+   | --- | --- | --- |
+   | 1 | `supabase/migrations/0001_schema.sql` | Tables + single settings row + RLS |
+   | 2 | `supabase/migrations/0002_storage.sql` | Private `participant-photos` bucket (2 MB, jpeg/png/webp) |
+   | 3 | `supabase/migrations/0003_draw_function.sql` | `start_draw()` / `reset_draw()` RPCs, service role only |
+
+   If you use the Supabase CLI instead, the same files work as regular
+   migrations (`supabase db push`).
+
+4. Verify:
+   - Table editor shows `participants`, `draw_assignments`, `app_settings`
+     with RLS enabled on each.
+   - `app_settings` contains exactly one row with `draw_status = open`.
+   - Storage contains the **private** bucket `participant-photos`.
+   - `http://localhost:3000/api/dev/health` returns row counts (dev only; the
+     route is a 404 in production).
+
+The admin Auth user is created in Phase 2 (see `ai/phases/phase-2-admin.md`).
 
 ## Scripts
 

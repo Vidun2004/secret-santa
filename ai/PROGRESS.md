@@ -5,8 +5,8 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
 
 | Phase | Name                                   | Status      | User confirmed on |
 |-------|----------------------------------------|-------------|-------------------|
-| 0     | Project setup and theme foundation     | READY FOR USER TEST |             |
-| 1     | Database, storage and security         | NOT STARTED |                   |
+| 0     | Project setup and theme foundation     | CONFIRMED   | 2026-12-07        |
+| 1     | Database, storage and security         | READY FOR USER TEST |             |
 | 2     | Admin login and participant management | NOT STARTED |                   |
 | 3     | Participant login (name + PIN)         | NOT STARTED |                   |
 | 4     | Draw engine                            | NOT STARTED |                   |
@@ -61,3 +61,46 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
   you drop your logo file in.
 - Checks: `npm run lint` pass, `npm run build` pass, `npm test` pass (0 tests).
 - Known issues: none.
+
+### Phase 1 — READY FOR USER TEST (2026-12-07)
+
+**What changed**
+- `supabase/migrations/0001_schema.sql`: `participants`, `draw_assignments`,
+  `app_settings` exactly as `ai/01-architecture.md`; single settings row seeded;
+  RLS enabled on all three tables with **no** policies.
+- `supabase/migrations/0002_storage.sql`: private `participant-photos` bucket,
+  2 MB limit, `image/jpeg, image/png, image/webp` only, no storage policies.
+- `supabase/migrations/0003_draw_function.sql`:
+  - `start_draw(pairs jsonb)` — one transaction, advisory lock against
+    concurrent starts, refuses if already drawn, validates pair count / active
+    participants / no self-assignment / each id once per side, inserts all
+    assignments, sets `draw_status = 'drawn'` + `drawn_at`.
+  - `reset_draw()` — deletes assignments, sets `draw_status = 'open'`,
+    `drawn_at = null`.
+  - Both `revoke`d from `public`, `anon`, `authenticated`; granted only to
+    `service_role`.
+- `lib/db/health.ts`: service-role row counts for the three tables.
+- `app/api/dev/health/route.ts`: dev-only JSON health route. Uses
+  `connection()` (Cache Components does not support `export const dynamic`);
+  returns **404 in production**.
+- `README.md`: full "Supabase setup" section (project, env keys, migration
+  order, verification).
+
+**Env vars added**
+None (Phase 0 already defines them). **Still placeholders** — a real Supabase
+project is required before the manual tests can pass.
+
+**Notes**
+- Migrations have NOT been applied anywhere yet; the user must create the
+  Supabase project and run them in order.
+- SQL syntax was validated with a Postgres parser (0001: 8 statements,
+  0002: 1 statement, 0003: 6 statements). It has not been executed against a
+  live Postgres instance.
+- With placeholder Supabase values, `/api/dev/health` returns
+  `500 {"ok":false,"error":"TypeError: fetch failed"}` — expected until real
+  keys are set. The production build serves the same route as **404**.
+- Phase doc says health counts should be "all 0", but `app_settings` will show
+  **1** because the required single settings row is seeded by 0001. This is
+  correct.
+- Checks: `npm run lint` pass, `npm run build` pass, `npm test` pass (0 tests).
+- Known issues: manual tests blocked until the Supabase project exists.
