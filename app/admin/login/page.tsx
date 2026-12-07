@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
+import { Reveal } from "@/components/motion/reveal";
 import { LoginForm } from "@/components/admin/login-form";
 import { Logo } from "@/components/theme/logo";
 import {
@@ -19,28 +20,28 @@ export const metadata: Metadata = {
 export default function AdminLoginPage() {
   return (
     <section className="flex flex-1 items-center justify-center px-4 py-16">
-      <Card className="w-full max-w-sm border-gold/25 bg-cream text-pine-soft shadow-[0_30px_90px_-25px_rgba(0,0,0,0.8)]">
-        <CardHeader className="items-center gap-3 text-center">
-          <Logo className="size-12" />
-          <div className="flex size-10 items-center justify-center rounded-full bg-santa-red text-cream">
-            <LockKeyhole className="size-5" aria-hidden="true" />
-          </div>
-          <CardTitle className="text-2xl">Admin sign in</CardTitle>
-          <CardDescription className="text-pine-soft/70">
-            {companyName} Secret Santa
-          </CardDescription>
-        </CardHeader>
+      <Reveal className="w-full max-w-sm">
+        <Card className="w-full bg-cream text-pine-soft">
+          <CardHeader className="items-center gap-4 px-6 pt-8 pb-0 text-center sm:px-8">
+            <div className="rounded-2xl border-2 border-ink bg-white p-2 shadow-[4px_4px_0px_0px_var(--ink)]"><Logo className="size-12" /></div>
+            <div className="flex size-12 items-center justify-center rounded-xl border-2 border-ink bg-gold text-pine-soft shadow-[3px_3px_0px_0px_var(--ink)]">
+              <LockKeyhole className="size-5" aria-hidden="true" />
+            </div>
+            <div className="space-y-1">
+              <CardTitle className="text-3xl">Admin sign in</CardTitle>
+              <CardDescription className="font-medium text-pine-soft/70">{companyName} Secret Santa</CardDescription>
+            </div>
+          </CardHeader>
 
-        <CardContent className="pb-6">
-          <LoginForm />
-          <p className="mt-4 text-center text-xs text-pine-soft/55">
-            Not an admin?{" "}
-            <Link href="/" className="underline underline-offset-4">
-              Go back
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
+          <CardContent className="px-6 pt-6 pb-8 sm:px-8">
+            <LoginForm />
+            <p className="mt-5 text-center text-xs font-medium text-pine-soft/60">
+              Not an admin?{" "}
+              <Link href="/" className="font-bold underline decoration-2 underline-offset-4 hover:text-pine-soft">Go back</Link>
+            </p>
+          </CardContent>
+        </Card>
+      </Reveal>
     </section>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Eye, Gift, Users } from "lucide-react";
+import { Reveal } from "@/components/motion/reveal";
 import { AdminPageSkeleton } from "@/components/admin/admin-page-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -40,36 +41,30 @@ async function PairingsContent() {
 
   if (draw.drawStatus === "open") {
     return (
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-2xl text-cream sm:text-3xl">
-            Pairings
-          </h1>
-          <p className="text-sm text-cream/55">
-            The draw has not started yet, so there is nothing to show.
+      <div className="flex flex-col gap-5">
+        <Reveal className="flex flex-col gap-2">
+          <p className="inline-flex w-fit items-center gap-2 rounded-md border-2 border-ink bg-gold px-3 py-1 text-xs font-black tracking-wide text-pine-soft shadow-[3px_3px_0px_0px_var(--ink)]">
+            <Eye className="size-3.5" aria-hidden="true" />
+            Secret list
           </p>
-        </div>
+          <h1 className="font-heading text-3xl font-black text-cream sm:text-4xl">Pairings</h1>
+          <p className="text-sm font-medium text-cream/75">The draw has not started yet, so there is nothing to show.</p>
+        </Reveal>
 
-        <Card className="border-gold/20 bg-cream text-pine-soft">
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <Gift className="size-5 text-santa-red" aria-hidden="true" />
-              <CardTitle className="text-xl">Draw not started</CardTitle>
-            </div>
-            <CardDescription className="text-pine-soft/65">
-              Start the draw to create the pairings. You can force a few pairs
-              first if you want to.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link
-              href="/admin/draw"
-              className={cn(buttonVariants({ size: "sm" }), "gap-1.5")}
-            >
-              Go to draw
-            </Link>
-          </CardContent>
-        </Card>
+        <Reveal delay={0.05}>
+          <Card className="bg-cream text-pine-soft">
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <div className="flex size-8 items-center justify-center rounded-md border-2 border-ink bg-santa-red text-cream shadow-[2px_2px_0px_0px_var(--ink)]"><Gift className="size-4" aria-hidden="true" /></div>
+                <CardTitle className="text-xl">Draw not started</CardTitle>
+              </div>
+              <CardDescription className="font-medium text-pine-soft/70">Start the draw to create the pairings. You can force a few pairs first if you want to.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link href="/admin/draw" className={cn(buttonVariants({ size: "sm" }), "gap-1.5")}>Go to draw</Link>
+            </CardContent>
+          </Card>
+        </Reveal>
       </div>
     );
   }

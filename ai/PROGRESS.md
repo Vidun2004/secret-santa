@@ -299,3 +299,38 @@ confirmation.
   speed bump, which is appropriate for the accepted code-only login tradeoff.
 - The CSP allows `https://*.supabase.co`; add a custom Supabase storage domain to
   `next.config.ts` if you use one.
+
+### UI polish pass — 2026-12-07 (phases 4–8 still awaiting confirmation)
+
+**What changed**
+- Neo-brutalist Christmas redesign across every screen: thick ink borders,
+  offset sticker shadows, bolder display type, tag/badge accents, warmer
+  pine/red/cream palette, striped reveal card header and playful hero stickers.
+- Shared `Reveal` motion wrapper (`components/motion/reveal.tsx`) with
+  reduced-motion support, used on the home, register, admin, picker, 404 and
+  error screens.
+- Restyled shadcn primitives (`button`, `card`, `input`, `dialog`, `alert`,
+  `badge`, `table`, etc.) to match the new look.
+- Spec copy restored where it is referenced by the phase docs and smoke tests:
+  home **Register now**, consent **LKR 3000**, picker CTA
+  **Pick my Secret Santa**.
+- Smoke test 404 assertion updated to the new **Page not found** copy.
+
+**Env vars added**
+None.
+
+**Migrations**
+None.
+
+**Checks**
+- `npm run lint`: pass (one warning from the local `.agents/skills/unslop`
+  helper script, not app code).
+- `npm test`: 16 tests pass.
+- `npm run test:db`: pass.
+- `npm run test:smoke`: pass (11 checks).
+- `npm run build`: pass.
+
+**Notes**
+- `.agents/` and `skills-lock.json` are local agent-skill tooling and are left
+  untracked.
+- Phases 4–8 remain `READY FOR USER TEST`; no phase is confirmed yet.

@@ -16,26 +16,13 @@ export function LoginForm() {
   return (
     <form action={formAction} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          placeholder="admin@company.com"
-          required
-        />
+        <Label htmlFor="email" className="text-sm font-bold text-pine-soft">Email</Label>
+        <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@company.com" required className="h-11 bg-white" />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
-        <Input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-        />
+        <Label htmlFor="password" className="text-sm font-bold text-pine-soft">Password</Label>
+        <Input id="password" name="password" type="password" autoComplete="current-password" required className="h-11 bg-white" />
       </div>
 
       {state.error ? (
@@ -44,7 +31,7 @@ export function LoginForm() {
         </Alert>
       ) : null}
 
-      <Button type="submit" className="w-full" size="lg" disabled={pending}>
+      <Button type="submit" className="h-11 w-full text-[15px]" size="lg" disabled={pending}>
         {pending ? "Signing in..." : "Sign in"}
       </Button>
     </form>

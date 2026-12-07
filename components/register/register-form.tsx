@@ -20,48 +20,32 @@ export function RegisterForm() {
 
   if (state.success) {
     return (
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         <div className="flex flex-col items-center gap-3 text-center">
-          <div className="flex size-14 items-center justify-center rounded-full bg-pine-soft text-cream">
+          <div className="flex size-14 items-center justify-center rounded-xl border-2 border-ink bg-[#2f8a63] text-white shadow-[3px_3px_0px_0px_var(--ink)]">
             <PartyPopper className="size-7" aria-hidden="true" />
           </div>
-          <div className="space-y-1">
-            <h2 className="font-heading text-2xl">
-              You&apos;re in, {state.success.name}!
-            </h2>
-            <p className="text-sm text-pine-soft/65">
-              Keep this code safe. You will use it to sign in when the carousel
-              opens.
-            </p>
+          <div className="space-y-2">
+            <h2 className="font-heading text-3xl font-black text-pine-soft">You&apos;re registered, {state.success.name}</h2>
+            <p className="text-sm leading-6 font-medium text-pine-soft/70">Save this code. You&apos;ll use it to sign in when the draw opens.</p>
           </div>
         </div>
 
-        <div className="flex flex-col items-center gap-3 rounded-lg border border-gold/40 bg-gold/15 px-4 py-6">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-pine-soft/60">
+        <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-ink bg-white px-5 py-7 shadow-[5px_5px_0px_0px_var(--ink)]">
+          <p className="flex items-center gap-1.5 rounded-md border-2 border-ink bg-gold/25 px-3 py-1 text-[11px] font-black tracking-[0.16em] text-pine-soft">
             <KeyRound className="size-3.5" aria-hidden="true" />
             Your 4-digit code
           </p>
-          <p className="font-mono text-5xl font-semibold tracking-[0.4em] text-pine-soft">
-            {state.success.code}
-          </p>
+          <p className="font-mono text-6xl font-black tabular-nums tracking-[0.26em] text-pine-soft">{state.success.code}</p>
           <CopyButton value={state.success.code} label="Copy code" />
         </div>
 
-        <Alert>
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>
-            If you lose your code, ask the admin. They can look it up for you.
-          </AlertDescription>
+        <Alert className="bg-[#dff3e8]">
+          <CheckCircle2 className="text-pine-soft" aria-hidden="true" />
+          <AlertDescription>If you lose your code, the admin can look it up for you.</AlertDescription>
         </Alert>
 
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Link
-            href="/"
-            className={cn(buttonVariants({ size: "lg" }), "flex-1")}
-          >
-            Back to home
-          </Link>
-        </div>
+        <Link href="/" className={cn(buttonVariants({ size: "lg" }), "w-full")}>Go to sign in</Link>
       </div>
     );
   }
@@ -69,41 +53,26 @@ export function RegisterForm() {
   return (
     <form action={formAction} className="flex flex-col gap-5">
       <div className="space-y-2">
-        <Label htmlFor="name">Your name</Label>
+        <Label htmlFor="name" className="text-sm font-bold text-pine-soft">Your name</Label>
         <Input
           id="name"
           name="name"
-          placeholder="e.g. Alex Perera"
+          placeholder="Alex Perera"
           autoComplete="name"
           required
           minLength={2}
           maxLength={80}
           autoFocus
-          className="h-10 border-pine-soft/20 bg-white/70 text-base text-pine-soft placeholder:text-pine-soft/40"
+          className="h-12 bg-white text-base"
         />
-        <p className="text-xs text-pine-soft/55">
-          Use the name your colleagues will recognise. Names must be unique.
-        </p>
+        <p className="text-xs leading-5 font-medium text-pine-soft/65">Use the name your colleagues will recognise.</p>
       </div>
 
-      <div className="flex items-start gap-3 rounded-lg border border-pine-soft/15 bg-white/40 p-3">
-        <Checkbox
-          id="consent"
-          name="consent"
-          value="on"
-          required
-          className="mt-0.5"
-        />
-        <Label
-          htmlFor="consent"
-          className="cursor-pointer text-sm font-normal leading-snug text-pine-soft"
-        >
-          <span className="font-medium">
-            I agree to spend up to LKR 3000 for my gift
-          </span>
-          <span className="mt-1 block text-xs text-pine-soft/55">
-            Required. This is the agreed gift budget for everyone taking part.
-          </span>
+      <div className="flex items-start gap-3 rounded-lg border-2 border-ink bg-white px-4 py-4 shadow-[3px_3px_0px_0px_var(--ink)]">
+        <Checkbox id="consent" name="consent" value="on" required className="mt-0.5" />
+        <Label htmlFor="consent" className="cursor-pointer text-sm font-normal leading-6 text-pine-soft/85">
+          <span className="font-bold text-pine-soft">I agree to spend up to LKR 3000 for my gift</span>
+          <span className="mt-1 block text-xs leading-5 text-pine-soft/60">This is the gift budget for everyone taking part.</span>
         </Label>
       </div>
 
@@ -113,7 +82,7 @@ export function RegisterForm() {
         </Alert>
       ) : null}
 
-      <Button type="submit" size="lg" disabled={pending} className="gap-2">
+      <Button type="submit" size="lg" disabled={pending} className="h-12 gap-2 text-base">
         <Gift className="size-4" aria-hidden="true" />
         {pending ? "Registering..." : "Register and get my code"}
       </Button>

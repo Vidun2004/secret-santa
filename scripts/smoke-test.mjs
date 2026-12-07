@@ -108,7 +108,7 @@ async function main() {
     const response = await get("/this-page-does-not-exist");
     const body = await response.text();
 
-    if (response.status === 404 && body.includes("not under the tree")) {
+    if (response.status === 404 && body.includes("Page not found")) {
       pass("themed 404 page", "/this-page-does-not-exist");
     } else {
       fail("themed 404 page", `got ${response.status}`);

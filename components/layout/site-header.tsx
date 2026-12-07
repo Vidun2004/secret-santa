@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Logo } from "@/components/theme/logo";
 import { companyName, eventTitle as defaultEventTitle } from "@/lib/config";
 import { getEventTitle } from "@/lib/db/settings";
+import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   return (
@@ -19,37 +20,42 @@ async function SiteHeaderData() {
 
 function SiteHeaderView({ title }: { title: string }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-pine-deep/70 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b-2 border-ink bg-[#0d3328]/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-18 w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+          className="group flex items-center gap-3 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-gold/60"
         >
-          <Logo />
-          <span className="flex flex-col leading-tight">
-            <span className="text-sm font-semibold text-cream sm:text-base">
+          <div className="rounded-lg border-2 border-ink bg-cream p-1 shadow-[3px_3px_0px_0px_var(--gold)] transition-transform duration-150 group-hover:-translate-y-0.5">
+            <Logo />
+          </div>
+          <span className="flex flex-col leading-none">
+            <span className="text-sm font-black tracking-tight text-cream sm:text-base">
               {companyName} <span className="text-gold">Secret Santa</span>
             </span>
-            <span className="text-[10px] uppercase tracking-[0.28em] text-cream/50">
+            <span className="mt-1 text-[11px] font-semibold tracking-[0.14em] text-cream/70">
               {title}
             </span>
           </span>
         </Link>
 
-        <span className="hidden items-center rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-xs font-medium text-gold sm:inline-flex">
-          Shh... keep it secret
+        <span className="hidden items-center gap-2 rounded-md border-2 border-ink bg-gold px-3 py-1.5 text-xs font-bold text-pine-soft shadow-[3px_3px_0px_0px_var(--ink)] sm:inline-flex">
+          <span className="size-2 rounded-full bg-santa-red" aria-hidden="true" />
+          Keep it a surprise
         </span>
       </div>
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -bottom-1 flex justify-center gap-2 overflow-hidden opacity-70"
+        className="pointer-events-none flex h-3 w-full border-t-2 border-ink"
       >
-        {Array.from({ length: 28 }, (_, index) => (
+        {Array.from({ length: 32 }, (_, index) => (
           <span
             key={index}
-            className="garland-dot size-1.5 rounded-full bg-gold shadow-[0_0_8px_var(--gold)] animate-[garland-twinkle_2.8s_ease-in-out_infinite]"
-            style={{ animationDelay: `${(index % 7) * 0.22}s` }}
+            className={cn(
+              "flex-1 border-r-2 border-ink last:border-r-0",
+              index % 3 === 0 ? "bg-santa-red" : index % 3 === 1 ? "bg-gold" : "bg-[#3da57c]",
+            )}
           />
         ))}
       </div>

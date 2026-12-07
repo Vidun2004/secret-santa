@@ -53,14 +53,13 @@ export function Snowfall({ className }: { className?: string }) {
       {flakes.map((flake, index) => (
         <span
           key={index}
-          className="absolute top-[-12vh] block rounded-full bg-snow/80 animate-[snow-fall_var(--duration)_linear_var(--delay)_infinite]"
+          className="absolute top-[-12vh] block rounded-full bg-snow animate-[snow-fall_var(--duration)_linear_var(--delay)_infinite]"
           style={
             {
               left: `${flake.left}%`,
               width: flake.size,
               height: flake.size,
               opacity: flake.opacity,
-              filter: "blur(0.4px)",
               "--duration": `${flake.duration}s`,
               "--delay": `${flake.delay}s`,
               "--drift": `${flake.drift}px`,

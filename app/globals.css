@@ -16,6 +16,7 @@
     --color-gold: var(--gold);
     --color-santa-red: var(--santa-red);
     --color-snow: var(--snow);
+    --color-ink: var(--ink);
 
     /* shadcn tokens */
     --color-sidebar-ring: var(--sidebar-ring);
@@ -61,46 +62,50 @@
 
 :root {
     /* Brand palette */
-    --pine: #0b2a22;
-    --pine-deep: #06160f;
+    --pine: #0f3a2d;
+    --pine-deep: #0a2a21;
     --pine-soft: #12352b;
-    --cream: #fff6e5;
+    --cream: #fff7e6;
     --gold: #f2c14e;
-    --santa-red: #c62828;
+    --santa-red: #d83a3a;
     --snow: #ffffff;
+    --ink: #10261f;
 
     /* Dark festive theme is the default (html has the `dark` class). */
     --background: var(--pine-deep);
-    --foreground: var(--cream);
+    --foreground: #fff8ea;
     --card: var(--cream);
-    --card-foreground: var(--pine-soft);
+    --card-foreground: var(--ink);
     --popover: var(--cream);
-    --popover-foreground: var(--pine-soft);
+    --popover-foreground: var(--ink);
     --primary: var(--santa-red);
-    --primary-foreground: var(--cream);
-    --secondary: #164437;
-    --secondary-foreground: var(--cream);
-    --muted: #efe3cc;
-    --muted-foreground: #4f6b5f;
+    --primary-foreground: #fff8ea;
+    --secondary: #1b5a45;
+    --secondary-foreground: #fff8ea;
+    --muted: #f2e6c9;
+    --muted-foreground: #3f5f52;
     --accent: var(--gold);
-    --accent-foreground: var(--pine-soft);
-    --destructive: #ff7a70;
-    --border: #1d4438;
-    --input: #2a4a3f;
+    --accent-foreground: var(--ink);
+    --destructive: #d83a3a;
+    --border: #183f33;
+    --input: #183f33;
     --ring: var(--gold);
     --chart-1: var(--gold);
     --chart-2: var(--santa-red);
-    --chart-3: #2f8f6b;
-    --chart-4: #a7c4b5;
+    --chart-3: #3da57c;
+    --chart-4: #b8d7c8;
     --chart-5: #efe3cc;
-    --radius: 0.75rem;
-    --sidebar: var(--pine);
-    --sidebar-foreground: var(--cream);
+    --radius: 0.625rem;
+    --shadow-neo: 4px 4px 0px 0px #10261f;
+    --shadow-neo-lg: 6px 6px 0px 0px #10261f;
+    --shadow-neo-sm: 2px 2px 0px 0px #10261f;
+    --sidebar: #0d3328;
+    --sidebar-foreground: #fff8ea;
     --sidebar-primary: var(--santa-red);
-    --sidebar-primary-foreground: var(--cream);
-    --sidebar-accent: #164437;
-    --sidebar-accent-foreground: var(--cream);
-    --sidebar-border: #1d4438;
+    --sidebar-primary-foreground: #fff8ea;
+    --sidebar-accent: #1b5a45;
+    --sidebar-accent-foreground: #fff8ea;
+    --sidebar-border: #1f4f40;
     --sidebar-ring: var(--gold);
 }
 
@@ -120,26 +125,29 @@
 
     body {
         @apply bg-background text-foreground;
+        background-color: #0a2a21;
         background-image:
-            radial-gradient(
-                1100px 640px at 50% -12%,
-                color-mix(in oklab, var(--pine-soft) 82%, white 18%) 0%,
-                transparent 62%
-            ),
-            linear-gradient(180deg, var(--pine) 0%, var(--pine-deep) 100%);
-        background-attachment: fixed;
+            radial-gradient(circle at 12% 10%, rgba(242, 193, 78, 0.16) 0 2px, transparent 2px),
+            radial-gradient(circle at 84% 18%, rgba(255, 248, 234, 0.12) 0 2px, transparent 2px),
+            radial-gradient(circle at 72% 78%, rgba(216, 58, 58, 0.12) 0 2px, transparent 2px),
+            linear-gradient(180deg, #114235 0%, #0a2a21 100%);
+        background-size: 28px 28px, 32px 32px, 36px 36px, auto;
         min-height: 100svh;
     }
 
     h1,
     h2,
     h3 {
-        @apply font-heading tracking-tight;
+        @apply font-heading tracking-tight text-balance;
+    }
+
+    p {
+        text-wrap: pretty;
     }
 
     ::selection {
         background-color: var(--gold);
-        color: var(--pine-soft);
+        color: var(--ink);
     }
 
     button:not(:disabled),
@@ -183,6 +191,28 @@
     100% {
         transform: translate3d(0, 680px, 0) rotate(720deg);
         opacity: 0;
+    }
+}
+
+@layer utilities {
+    .neo-surface {
+        border: 2px solid var(--ink);
+        box-shadow: var(--shadow-neo);
+    }
+    .neo-surface-lg {
+        border: 2px solid var(--ink);
+        box-shadow: var(--shadow-neo-lg);
+    }
+    .neo-press {
+        transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease, color 120ms ease;
+    }
+    .neo-press:hover:not(:disabled) {
+        transform: translate(-2px, -2px);
+        box-shadow: 6px 6px 0px 0px var(--ink);
+    }
+    .neo-press:active:not(:disabled) {
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0px 0px var(--ink);
     }
 }
 

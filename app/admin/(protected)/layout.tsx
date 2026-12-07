@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { LogOut, Shield } from "lucide-react";
 import { logoutAdmin } from "@/app/admin/(protected)/actions";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { Button } from "@/components/ui/button";
@@ -22,19 +23,25 @@ async function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-8 sm:px-6">
-      <div className="mb-6 flex flex-col gap-4 border-b border-white/10 pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-gold">
-            Admin
-          </p>
-          <p className="text-sm text-cream/60">{admin.email}</p>
+      <div className="mb-6 flex flex-col gap-4 rounded-xl border-2 border-ink bg-cream p-4 shadow-[6px_6px_0px_0px_var(--ink)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-lg border-2 border-ink bg-gold text-pine-soft shadow-[2px_2px_0px_0px_var(--ink)]">
+            <Shield className="size-5" aria-hidden="true" />
+          </div>
+          <div>
+            <p className="text-[11px] font-black tracking-[0.16em] text-pine-soft/60">
+              Admin workshop
+            </p>
+            <p className="text-sm font-semibold text-pine-soft">{admin.email}</p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <AdminNav />
           <form action={logoutAdmin}>
-            <Button type="submit" variant="outline" size="sm">
-              Log out
+            <Button type="submit" variant="outline" size="sm" className="bg-white">
+              <LogOut className="size-3.5" aria-hidden="true" />
+              Sign out
             </Button>
           </form>
         </div>

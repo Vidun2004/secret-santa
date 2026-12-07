@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { CalendarX2, Gift } from "lucide-react";
+import { CalendarX2, Gift, Snowflake } from "lucide-react";
+import { Reveal } from "@/components/motion/reveal";
 import { Logo } from "@/components/theme/logo";
 import { RegisterForm } from "@/components/register/register-form";
 import {
@@ -42,78 +43,83 @@ async function RegistrationCard() {
 
   if (status === "drawn") {
     return (
-      <Card className="w-full max-w-md border-gold/25 bg-cream text-pine-soft shadow-[0_30px_90px_-25px_rgba(0,0,0,0.8)]">
-        <CardHeader className="items-center gap-3 text-center">
-          <Logo className="size-12" />
-          <div className="flex size-12 items-center justify-center rounded-full bg-santa-red text-cream">
-            <CalendarX2 className="size-6" aria-hidden="true" />
-          </div>
-          <CardTitle className="text-2xl">Registration is closed</CardTitle>
-          <CardDescription className="max-w-sm text-pine-soft/65">
-            The Secret Santa draw has already started, so new registrations are
-            paused. Please speak to the admin if you think this is a mistake.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex justify-center pb-6">
-          <Link href="/" className="text-sm underline underline-offset-4">
-            Back to home
-          </Link>
-        </CardContent>
-      </Card>
+      <Reveal className="w-full max-w-md">
+        <Card className="w-full bg-cream text-pine-soft">
+          <CardHeader className="items-center gap-4 px-6 pt-8 pb-0 text-center sm:px-8">
+            <div className="rounded-2xl border-2 border-ink bg-white p-2 shadow-[4px_4px_0px_0px_var(--ink)]"><Logo className="size-12" /></div>
+            <div className="flex size-14 items-center justify-center rounded-xl border-2 border-ink bg-gold text-pine-soft shadow-[3px_3px_0px_0px_var(--ink)]">
+              <CalendarX2 className="size-7" aria-hidden="true" />
+            </div>
+            <CardTitle className="text-3xl">Registration is closed</CardTitle>
+            <CardDescription className="max-w-sm text-[15px] leading-6 font-medium text-pine-soft/70">
+              The draw has already started, so new registrations are paused. If this seems wrong, contact the admin.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex justify-center px-6 pt-6 pb-8 sm:px-8">
+            <Link href="/" className="text-sm font-bold text-pine-soft underline decoration-2 underline-offset-4">Back to home</Link>
+          </CardContent>
+        </Card>
+      </Reveal>
     );
   }
 
   return (
-    <Card className="w-full max-w-lg border-gold/25 bg-cream text-pine-soft shadow-[0_30px_90px_-25px_rgba(0,0,0,0.8)]">
-      <CardHeader className="items-center gap-3 text-center">
-        <Logo className="size-12" />
-        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-santa-red">
-          {eventTitle}
-        </p>
-        <CardTitle className="text-3xl leading-tight">
-          Join the {companyName} Secret Santa
-        </CardTitle>
-        <CardDescription className="max-w-sm text-pine-soft/65">
-          Register with your name, agree to the gift budget, and get your
-          personal 4-digit code.
-        </CardDescription>
-      </CardHeader>
+    <Reveal className="relative w-full max-w-lg">
+      <div aria-hidden="true" className="absolute -top-4 right-8 z-10 rounded-md border-2 border-ink bg-[#3da57c] px-3 py-1 text-xs font-black tracking-wide text-white shadow-[3px_3px_0px_0px_var(--ink)]">
+        <span className="flex items-center gap-1.5"><Snowflake className="size-3.5" /> Join the fun</span>
+      </div>
+      <Card className="w-full overflow-visible bg-cream text-pine-soft">
+        <CardHeader className="items-center gap-4 px-6 pt-10 pb-0 text-center sm:px-8">
+          <div className="rounded-2xl border-2 border-ink bg-white p-2 shadow-[4px_4px_0px_0px_var(--ink)]">
+            <Logo className="size-12" />
+          </div>
+          <div className="space-y-3">
+            <p className="inline-flex rounded-md border-2 border-ink bg-gold/30 px-3 py-1 text-[11px] font-black tracking-[0.16em] text-pine-soft shadow-[2px_2px_0px_0px_var(--ink)]">
+              {eventTitle}
+            </p>
+            <CardTitle className="text-4xl leading-[0.95] sm:text-5xl">
+              Join the {companyName}
+              <span className="mt-1 block text-santa-red">Secret Santa</span>
+            </CardTitle>
+            <CardDescription className="mx-auto max-w-sm text-[15px] leading-6 font-medium text-pine-soft/75">
+              Register your name and get your personal 4-digit code.
+            </CardDescription>
+          </div>
+        </CardHeader>
 
-      <CardContent className="pb-6">
-        <div className="mb-5 flex items-center gap-2 rounded-lg bg-pine-soft/5 px-3 py-2 text-xs text-pine-soft/65">
-          <Gift className="size-4 shrink-0 text-santa-red" aria-hidden="true" />
-          <span>
-            Suggested gift budget: <strong>LKR 3000</strong>. Keep it wrapped
-            and secret until the reveal.
-          </span>
-        </div>
+        <CardContent className="px-6 pt-6 pb-8 sm:px-8">
+          <div className="mb-6 flex items-start gap-3 rounded-lg border-2 border-ink bg-gold/20 px-4 py-3 text-sm font-medium text-pine-soft shadow-[3px_3px_0px_0px_var(--ink)]">
+            <Gift className="mt-0.5 size-4 shrink-0 text-santa-red" aria-hidden="true" />
+            <p>Gift budget: <span className="font-black text-pine-soft">LKR 3,000</span>. Keep it wrapped until the reveal.</p>
+          </div>
 
-        {status === "unavailable" ? (
-          <p className="mb-4 rounded-lg border border-gold/30 bg-gold/10 px-3 py-2 text-xs text-pine-soft/70">
-            Registration may be temporarily unavailable. You can still try to
-            submit the form.
-          </p>
-        ) : null}
+          {status === "unavailable" ? (
+            <p className="mb-4 rounded-lg border-2 border-ink bg-gold/20 px-3 py-2 text-sm font-medium text-pine-soft shadow-[2px_2px_0px_0px_var(--ink)]">
+              Registration may be temporarily unavailable. You can still try to submit the form.
+            </p>
+          ) : null}
 
-        <RegisterForm />
-      </CardContent>
-    </Card>
+          <RegisterForm />
+        </CardContent>
+      </Card>
+    </Reveal>
   );
 }
 
 function RegisterCardSkeleton() {
   return (
-    <div className="w-full max-w-lg rounded-xl border border-gold/25 bg-cream/90 p-6 shadow-[0_30px_90px_-25px_rgba(0,0,0,0.8)]">
+    <div className="w-full max-w-lg rounded-xl border border-white/10 bg-cream/95 p-8 shadow-[0_24px_80px_-32px_rgba(0,0,0,0.75)]">
       <div className="flex flex-col items-center gap-3">
-        <Skeleton className="size-12 rounded-full bg-pine-soft/15" />
-        <Skeleton className="h-3 w-28 bg-pine-soft/15" />
-        <Skeleton className="h-8 w-64 bg-pine-soft/15" />
+        <Skeleton className="size-12 rounded-full bg-pine-soft/10" />
+        <Skeleton className="h-3 w-28 bg-pine-soft/10" />
+        <Skeleton className="h-10 w-64 bg-pine-soft/10" />
         <Skeleton className="h-4 w-72 bg-pine-soft/10" />
       </div>
       <div className="mt-8 flex flex-col gap-4">
-        <Skeleton className="h-10 w-full bg-pine-soft/10" />
+        <Skeleton className="h-16 w-full bg-pine-soft/10" />
+        <Skeleton className="h-12 w-full bg-pine-soft/10" />
         <Skeleton className="h-20 w-full bg-pine-soft/10" />
-        <Skeleton className="h-10 w-full bg-pine-soft/15" />
+        <Skeleton className="h-11 w-full bg-pine-soft/10" />
       </div>
     </div>
   );

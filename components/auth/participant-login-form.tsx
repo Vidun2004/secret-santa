@@ -21,7 +21,9 @@ export function ParticipantLoginForm() {
   return (
     <form action={formAction} className="flex flex-col gap-5">
       <div className="space-y-2">
-        <Label htmlFor="access-code">Your 4-digit code</Label>
+        <Label htmlFor="access-code" className="text-sm font-black text-pine-soft">
+          Your 4-digit code
+        </Label>
         <Input
           id="access-code"
           name="accessCode"
@@ -32,16 +34,15 @@ export function ParticipantLoginForm() {
           inputMode="numeric"
           pattern="[0-9]{4}"
           maxLength={4}
-          autoComplete="off"
+          autoComplete="one-time-code"
           autoFocus
           placeholder="0000"
           aria-invalid={state.error ? true : undefined}
           aria-describedby="access-code-hint"
-          className="h-16 border-pine-soft/20 bg-white/70 text-center font-mono text-4xl tracking-[0.5em] text-pine-soft placeholder:text-pine-soft/25"
+          className="h-16 bg-white text-center font-mono text-4xl font-bold tracking-[0.35em] text-pine-soft placeholder:text-pine-soft/20"
         />
-        <p id="access-code-hint" className="text-xs text-pine-soft/55">
-          Only your code is needed. Registered names are never shown here.
-          Leading zeros count.
+        <p id="access-code-hint" className="text-xs font-medium leading-5 text-pine-soft/65">
+          Use the code you got after registering. Leading zeros count.
         </p>
       </div>
 
@@ -55,10 +56,10 @@ export function ParticipantLoginForm() {
         type="submit"
         size="lg"
         disabled={pending || code.length !== 4}
-        className="gap-2"
+        className="h-12 gap-2 text-base"
       >
         <KeyRound className="size-4" aria-hidden="true" />
-        {pending ? "Checking..." : "Enter"}
+        {pending ? "Checking code..." : "Unlock my pick"}
       </Button>
     </form>
   );

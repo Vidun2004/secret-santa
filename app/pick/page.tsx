@@ -38,15 +38,15 @@ async function PickContent() {
 
 function PickCardSkeleton() {
   return (
-    <div className="w-full max-w-xl rounded-xl border border-gold/25 bg-cream/90 p-6 shadow-[0_30px_90px_-25px_rgba(0,0,0,0.8)]">
+    <div className="w-full max-w-xl rounded-2xl border-2 border-ink bg-cream p-6 shadow-[8px_8px_0px_0px_var(--ink)]">
       <div className="flex flex-col items-center gap-3">
-        <Skeleton className="h-3 w-28 bg-pine-soft/15" />
-        <Skeleton className="h-8 w-52 bg-pine-soft/15" />
-        <Skeleton className="h-4 w-72 bg-pine-soft/10" />
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-9 w-52" />
+        <Skeleton className="h-4 w-72" />
       </div>
-      <Skeleton className="mt-6 h-64 w-full rounded-xl bg-pine-soft/10" />
+      <Skeleton className="mt-6 h-64 w-full rounded-xl" />
       <div className="mt-5 flex justify-center">
-        <Skeleton className="h-11 w-52 bg-pine-soft/15" />
+        <Skeleton className="h-12 w-52" />
       </div>
     </div>
   );
