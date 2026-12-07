@@ -13,7 +13,32 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
 | 5     | Curved mystery carousel component      | READY FOR USER TEST |            |
 | 6     | Picker page and reveal flow            | READY FOR USER TEST |            |
 | 7     | Christmas polish and branding          | READY FOR USER TEST |            |
-| 8     | Hardening and deploy                   | READY FOR USER TEST |            |
+| 8     | Hardening and deploy                   | READY FOR USER TEST |            | 
+
+## Current state (2026-12-07)
+
+- **Where we are:** all code for phases 0–8 is written and passing checks.
+  Phases 4–8 are `READY FOR USER TEST`; none has been confirmed yet, so no
+  later phase may be started until you reply `phase N confirmed`.
+- **Phase 8 deployment:** not done. Vercel setup is documented in `README.md`,
+  and a local production build was smoke-tested, but no live production URL
+  exists yet. `NEXT_PUBLIC_SITE_URL` is still `http://localhost:3000`.
+- **Branding is now provided:** `NEXT_PUBLIC_COMPANY_NAME="Sterling Steels"` in
+  `.env.local`, and a real `public/logo.png` was added by the user. The logo
+  renders in the header, register page, admin login and error/404 screens.
+  The user also removed the logo from the home login card; that card now leads
+  with the event title and heading. `lib/config.ts` still falls back to
+  "Our Company" for fresh checkouts with no env value.
+- **Live database at last check:** 8 active participants — the 2 pre-existing
+  rows plus 6 demo rows (codes 9001–9006) — `draw_status = open` and 0
+  assignments. Reset the draw before running `npm run seed:demo -- --cleanup`.
+- **Local agent tooling:** `.agents/` and `skills-lock.json` are untracked and
+  are not part of the app.
+- **Known deviations from the spec docs:** the mystery-card texture prints a
+  "SECRET SANTA" wordmark rather than the company logo in the corner
+  (`ai/03-carousel-spec.md`), and the viewport `themeColor` in
+  `app/layout.tsx` is still the original `#06160f` rather than the new
+  pine-deep token `#0a2a21`. Neither affects the reveal flow.
 
 ## Notes / change log
 (The agent appends here after each phase: files changed, migrations, env vars, known issues.)
@@ -57,8 +82,8 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
 **Notes**
 - No Supabase project exists yet, so the Supabase env values are placeholders
   (needed in Phase 1).
-- `public/logo.png` intentionally not created; the fallback icon shows until
-  you drop your logo file in.
+- `public/logo.png` intentionally not created at the time; the fallback icon
+  shows until you drop your logo file in. (Superseded — see Current state.)
 - Checks: `npm run lint` pass, `npm run build` pass, `npm test` pass (0 tests).
 - Known issues: none.
 
@@ -340,3 +365,38 @@ None.
 - `.agents/` and `skills-lock.json` are local agent-skill tooling and are left
   untracked.
 - Phases 4–8 remain `READY FOR USER TEST`; no phase is confirmed yet.
+
+### Docs audit — 2026-12-07
+
+**Doc corrections**
+- `ai/PROGRESS.md`: added a Current state section (phase status, deployment
+  status, supplied branding, live DB counts, known spec deviations) and marked
+  the old "logo not created" note as superseded.
+- `ai/00-overview.md`: replaced the "open items" list with the actual branding
+  values (company name, logo file, event title).
+- `ai/02-design-system.md`: updated the palette to the implemented tokens,
+  documented the neo-brutalist treatment, the real logo and the home-card
+  layout; noted the legacy `themeColor`.
+- `README.md`: added a Branding section, corrected the registration description
+  (name + consent only; department/photo are admin-managed) and listed
+  `npm run test:watch`.
+
+**User changes included**
+- `public/logo.png` (real company logo) and the home login card edit that
+  removes the inline logo. The now-unused `Logo` import in `app/page.tsx`
+  was removed to clear the lint warning.
+
+**Checks**
+- `npm run lint`: pass (one warning from the local `.agents/skills/unslop`
+  helper script, not app code).
+- `npm test`: 16 tests pass.
+- `npm run build`: pass.
+- `npm run test:smoke`: pass (11 checks) with the new logo in place.
+- `/logo.png` serves `200 image/png` and is referenced from the header on
+  `/`, `/register` and `/admin/login`.
+
+**Still open**
+- No phase 4–8 confirmation has been received.
+- No production deployment yet.
+- Carousel texture wordmark and viewport `themeColor` deviations are recorded
+  above; neither blocks the reveal flow.

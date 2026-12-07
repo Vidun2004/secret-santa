@@ -53,6 +53,17 @@ Generate a session secret with:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
+### Branding
+
+- Company name comes from `NEXT_PUBLIC_COMPANY_NAME` (currently
+  `Sterling Steels` in `.env.local`). If it is unset the app falls back to
+  "Our Company" (`lib/config.ts`).
+- Replace the logo by putting your own PNG at `public/logo.png`. It is shown in
+  the header, registration page, admin login, 404 and error screens; if the
+  file is missing a gold gift icon is used instead.
+- The event title is stored in `app_settings.event_title` and can be changed at
+  `/admin/settings` without a deploy.
+
 ## Supabase setup
 
 You need a Supabase project (free tier is fine). The app never talks to the
@@ -98,9 +109,10 @@ the service role key, and RLS is enabled with no public policies.
 
 ## How to run the event
 
-1. **Share registration.** Send colleagues `/register`. They enter their name,
-   optional department, an optional photo, and confirm the LKR 3,000 budget.
-   Each person gets a unique 4-digit code on screen.
+1. **Share registration.** Send colleagues `/register`. They enter their name
+   and confirm the LKR 3000 budget. Each person gets a unique 4-digit code on
+   screen. Departments and photos are added later by the admin in
+   `/admin/participants`.
 2. **Recover codes.** `/admin/participants` shows every participant and their
    code. Use the copy button if someone loses theirs.
 3. **Optional: force pairings.** On `/admin/draw`, pick a giver and receiver and
@@ -125,6 +137,7 @@ the service role key, and RLS is enabled with no public policies.
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
 | `npm test` | Vitest (draw engine, tokens, access codes) |
+| `npm run test:watch` | Vitest in watch mode |
 | `npm run test:smoke` | Route smoke test (needs `npm run dev` or a deployed URL) |
 | `npm run test:db` | Migration + constraint check (writes and removes one temp row) |
 | `npm run seed:demo` | Add demo participants (codes 9001-9006) to a dev database |

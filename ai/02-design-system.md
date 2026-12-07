@@ -3,13 +3,21 @@
 ## Mood
 Warm, festive, cozy, not childish. Premium feel: deep backgrounds, soft glows, gold accents.
 
-## Palette (define as CSS variables / Tailwind theme tokens, light + dark friendly)
-- Background: deep pine / midnight green `#0b2a22` -> `#06160f` gradient
-- Primary: Christmas red `#c62828`
-- Accent: gold `#f2c14e`
-- Surface/cards: warm cream `#fff6e5` (text on cream: dark green `#12352b`)
+## Palette (CSS variables in `app/globals.css`; dark theme by default)
+- Background: deep pine `#0f3a2d` -> pine-deep `#0a2a21` gradient
+- Primary: Christmas red `#d83a3a`
+- Accent: gold `#f2c14e` (also the focus-ring colour)
+- Surface/cards: warm cream `#fff7e6` (text on cream: ink `#10261f`)
+- Ink/outline: `#10261f` — used for the heavy borders and offset shadows
 - Snow white: `#ffffff`
-- Error/success: use standard shadcn destructive/success but tinted to the palette
+- Error/success: destructive is tinted to `#d83a3a`; success uses pine/green tones
+- `app/layout.tsx` still declares viewport `themeColor: #06160f` from the
+  original palette; update it if you want the browser chrome to match exactly.
+
+The current look is a **festive neo-brutalist** treatment introduced in the UI
+polish pass: 2px ink borders, hard 3–8px offset shadows, bold display type,
+small tag/badge pills and a striped candy-cane header on the reveal card.
+Buttons, cards, inputs and dialogs are restyled shadcn primitives.
 
 ## Typography
 - Headings: a festive but readable serif or display font via `next/font`
@@ -17,8 +25,10 @@ Warm, festive, cozy, not childish. Premium feel: deep backgrounds, soft glows, g
 - Body/UI: a clean sans (Inter or Geist).
 
 ## Branding
-- Company name from `NEXT_PUBLIC_COMPANY_NAME`, logo from `public/logo.png`.
+- Company name from `NEXT_PUBLIC_COMPANY_NAME` (currently "Sterling Steels"),
+  logo from `public/logo.png` (real file now present).
 - Header on every page: logo + "{Company} Secret Santa" (+ event title from settings).
+  The home login card leads with the event title instead of the logo.
 - Footer: small "Made with love by {Company}".
 
 ## Decorations (keep light, respect performance)

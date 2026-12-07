@@ -49,7 +49,13 @@ shareable link.
 - Cards are anonymous until the reveal. Photos live in a **private** Supabase bucket.
 - Christmas theme, with the company name and logo.
 
-## Open items the USER must provide (use placeholders until given)
-- `NEXT_PUBLIC_COMPANY_NAME` (placeholder: "Our Company")
-- Company logo file -> `public/logo.png` (placeholder allowed)
-- Optional: event title/year (default "Secret Santa 2026")
+## Branding values (provided)
+- `NEXT_PUBLIC_COMPANY_NAME` is set to `Sterling Steels` in `.env.local`.
+  Fresh checkouts without the variable fall back to "Our Company"
+  (`lib/config.ts`); `.env.example` keeps the placeholder.
+- Company logo file: `public/logo.png` (real file supplied by the user).
+  `components/theme/logo.tsx` falls back to a gold gift icon if it is absent.
+- Event title/year: `Secret Santa 2026`, stored in `app_settings.event_title`
+  and editable at `/admin/settings`. `lib/config.ts` holds the fallback.
+
+See `ai/PROGRESS.md` → Current state for the live environment details.
