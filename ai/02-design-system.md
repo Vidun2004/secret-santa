@@ -28,7 +28,8 @@ Buttons, cards, inputs and dialogs are restyled shadcn primitives.
 - Company name from `NEXT_PUBLIC_COMPANY_NAME` (currently "Sterling Steels"),
   logo from `public/logo.png` (real file now present).
 - Header on every page: logo + "{Company} Secret Santa" (+ event title from settings).
-  The home login card leads with the event title instead of the logo.
+  The inline logos were removed from the home, admin login and open
+  registration cards; those cards lead with headings. The header logo remains.
 - Footer: small "Made with love by {Company}".
 
 ## Decorations (keep light, respect performance)

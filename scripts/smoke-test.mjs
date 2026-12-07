@@ -53,6 +53,27 @@ async function expectPage(name, path, expectedText) {
   }
 }
 
+async function expectPageAny(name, path, expectedTexts) {
+  try {
+    const response = await get(path);
+    const body = await response.text();
+
+    if (response.status !== 200) {
+      fail(name, `expected 200, got ${response.status}`);
+      return;
+    }
+
+    if (!expectedTexts.some((text) => body.includes(text))) {
+      fail(name, `page loaded but contained none of: ${expectedTexts.join(" | ")}`);
+      return;
+    }
+
+    pass(name, path);
+  } catch (error) {
+    fail(name, error instanceof Error ? error.message : String(error));
+  }
+}
+
 async function expectRedirect(name, path, target) {
   try {
     const response = await get(path);
@@ -87,11 +108,11 @@ async function main() {
   }
 
   await expectPage("home page", "/", "Register now");
-  await expectPage(
-    "registration page",
-    "/register",
+  // Registration is intentionally closed once the draw has started.
+  await expectPageAny("registration page", "/register", [
     "I agree to spend up to LKR 3000 for my gift",
-  );
+    "Registration is closed",
+  ]);
   await expectPage("admin login page", "/admin/login", "Admin sign in");
   await expectRedirect("participant pick guard", "/pick", "/");
   await expectRedirect("admin dashboard guard", "/admin", "/admin/login");

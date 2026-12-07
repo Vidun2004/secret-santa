@@ -59,8 +59,9 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
   `Sterling Steels` in `.env.local`). If it is unset the app falls back to
   "Our Company" (`lib/config.ts`).
 - Replace the logo by putting your own PNG at `public/logo.png`. It is shown in
-  the header, registration page, admin login, 404 and error screens; if the
-  file is missing a gold gift icon is used instead.
+  the site header on every page (and on the closed-registration card); the
+  login and open-registration cards intentionally use text headings instead.
+  If the file is missing a gold gift icon is used instead.
 - The event title is stored in `app_settings.event_title` and can be changed at
   `/admin/settings` without a deploy.
 

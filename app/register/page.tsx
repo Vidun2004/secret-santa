@@ -70,9 +70,6 @@ async function RegistrationCard() {
       </div>
       <Card className="w-full overflow-visible bg-cream text-pine-soft">
         <CardHeader className="items-center gap-4 px-6 pt-10 pb-0 text-center sm:px-8">
-          <div className="rounded-2xl border-2 border-ink bg-white p-2 shadow-[4px_4px_0px_0px_var(--ink)]">
-            <Logo className="size-12" />
-          </div>
           <div className="space-y-3">
             <p className="inline-flex rounded-md border-2 border-ink bg-gold/30 px-3 py-1 text-[11px] font-black tracking-[0.16em] text-pine-soft shadow-[2px_2px_0px_0px_var(--ink)]">
               {eventTitle}

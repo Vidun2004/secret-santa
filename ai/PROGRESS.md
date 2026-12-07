@@ -25,13 +25,14 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
   exists yet. `NEXT_PUBLIC_SITE_URL` is still `http://localhost:3000`.
 - **Branding is now provided:** `NEXT_PUBLIC_COMPANY_NAME="Sterling Steels"` in
   `.env.local`, and a real `public/logo.png` was added by the user. The logo
-  renders in the header, register page, admin login and error/404 screens.
-  The user also removed the logo from the home login card; that card now leads
-  with the event title and heading. `lib/config.ts` still falls back to
-  "Our Company" for fresh checkouts with no env value.
+  renders in the site header on every page and on the closed-registration
+  card. The user removed the inline logos from the home login card, admin
+  login and open registration card; those screens now lead with headings.
+  `lib/config.ts` still falls back to "Our Company" for fresh checkouts.
 - **Live database at last check:** 8 active participants — the 2 pre-existing
-  rows plus 6 demo rows (codes 9001–9006) — `draw_status = open` and 0
-  assignments. Reset the draw before running `npm run seed:demo -- --cleanup`.
+  rows plus 6 demo rows (codes 9001–9006) — `draw_status = drawn` with 8
+  assignments after the manual rehearsal. Reset the draw before running
+  `npm run seed:demo -- --cleanup`.
 - **Local agent tooling:** `.agents/` and `skills-lock.json` are untracked and
   are not part of the app.
 - **Known deviations from the spec docs:** the mystery-card texture prints a
@@ -400,3 +401,20 @@ None.
 - No production deployment yet.
 - Carousel texture wordmark and viewport `themeColor` deviations are recorded
   above; neither blocks the reveal flow.
+
+### Post-test tidy-up — 2026-12-07
+
+**What changed**
+- User removed the inline logo from the admin login and open-registration
+  cards (matching the earlier home-card edit). The header logo and the
+  closed-registration card are unchanged.
+- `scripts/smoke-test.mjs`: the registration page check now accepts either the
+  open form or the "Registration is closed" state, because the rehearsal left
+  the draw in the drawn state.
+- Docs updated for the new logo placement and the drawn DB state.
+
+**Checks**
+- `npm run lint`: pass (one warning from the local `.agents/skills/unslop`
+  helper script, not app code).
+- `npm test`: 16 tests pass. `npm run build`: pass.
+- `npm run test:smoke`: 11/11 pass with the draw in the drawn state.
