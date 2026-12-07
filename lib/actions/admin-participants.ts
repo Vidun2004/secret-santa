@@ -22,7 +22,7 @@ const MAX_CODE_ATTEMPTS = 25;
 
 const idSchema = z.uuid("Invalid participant id.");
 const codeResultSchema = z.object({
-  code: z.string(),
+  access_code: z.string(),
 });
 
 function lockedError(): ParticipantActionState {
@@ -64,7 +64,7 @@ export async function getParticipantCode(
     return { error: "Could not load that code." };
   }
 
-  return { code: result.data.code };
+  return { code: result.data.access_code };
 }
 
 export async function resetParticipantCode(

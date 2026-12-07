@@ -145,7 +145,11 @@ project is required before the manual tests can pass.
   then deletes it). Documented in `README.md`.
 - Fixed a dev-mode Cache Components warning: admin auth now calls `connection()`
   so the admin layout is request-time instead of trying to prerender
-  `Date.now()`/cookies.
+  `Date.now()`/cookies. The admin segment also exports `instant = false`
+  because it is auth-gated and allowed to block; this stops the remaining
+  “uncached data outside Suspense” navigation warnings.
+- Fixed **View code** returning “Could not load that code”: the query returns
+  `access_code`, but the parser expected `code`.
 
 **Env vars added**
 None. `ADMIN_EMAILS` and the Supabase keys already exist. **Still required:**

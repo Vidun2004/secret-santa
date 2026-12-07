@@ -5,6 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireAdmin } from "@/lib/auth/admin";
 
+// Admin screens are auth-gated and should block until the session is checked,
+// rather than trying to prerender a static shell. This also silences the
+// Cache Components "uncached data outside Suspense" navigation warning for the
+// dashboard queries below this layout.
+export const instant = false;
+
 export default function AdminLayout({
   children,
 }: {
