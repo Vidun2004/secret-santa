@@ -329,6 +329,12 @@ None.
 - `npm run test:db`: pass.
 - `npm run test:smoke`: pass (11 checks).
 - `npm run build`: pass.
+- Production smoke (`next start -p 3102`, re-run after the redesign): `/`,
+  `/register`, `/admin/login` return 200; `/admin` redirects to
+  `/admin/login`; `/dev/carousel` and `/api/dev/health` return 404; CSP,
+  X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy and HSTS
+  headers are present.
+- Service-role key: 0 occurrences in `.next/static`.
 
 **Notes**
 - `.agents/` and `skills-lock.json` are local agent-skill tooling and are left
