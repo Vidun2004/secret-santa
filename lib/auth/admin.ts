@@ -1,5 +1,6 @@
 import "server-only";
 
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { isAdminEmail } from "@/lib/auth/admin-emails";
 import { createClient } from "@/lib/supabase/server";
@@ -13,6 +14,8 @@ export type AdminSession = {
  * session or the email is not in `ADMIN_EMAILS`.
  */
 export async function getAdminSession(): Promise<AdminSession | null> {
+  // Admin auth depends on request cookies and must not be prerendered.
+  await connection();
   const supabase = await createClient();
 
   const { data, error } = await supabase.auth.getClaims();
