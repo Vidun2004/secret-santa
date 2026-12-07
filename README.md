@@ -219,6 +219,11 @@ Supabase storage domain, add it to the CSP in `next.config.ts`.
   is private.
 - **Carousel is missing or static** — the app falls back to a DOM carousel when
   WebGL is unavailable or the OS asks for reduced motion. This is expected.
+- **"Another next dev server is already running" / port 3000 in use** — Next 16
+  allows only one `next dev` per checkout. Use the server already running at
+  http://localhost:3000, or stop it first (Windows: find the PID with
+  `netstat -ano | findstr :3000`, then `taskkill /PID <pid> /F`) and run
+  `npm run dev` again. Delete `.next/dev/lock` only when no dev server exists.
 - **"Too many incorrect codes"** — login failures are limited per IP for 10
   minutes. Wait, then try the code from the admin participants page.
 - **`npm run test:db` fails** — run the migrations from the Supabase SQL editor
