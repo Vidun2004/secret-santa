@@ -7,8 +7,8 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
 |-------|----------------------------------------|-------------|-------------------|
 | 0     | Project setup and theme foundation     | CONFIRMED   | 2026-12-07        |
 | 1     | Database, storage and security         | CONFIRMED   | 2026-12-07        |
-| 2     | Admin login and participant management | READY FOR USER TEST |            |
-| 3     | Participant login (name + access code) | NOT STARTED |                   |
+| 2     | Admin login and participant management | CONFIRMED   | 2026-12-07        |
+| 3     | Participant login (name + access code) | READY FOR USER TEST |            |
 | 4     | Draw engine                            | NOT STARTED |                   |
 | 5     | Curved mystery carousel component      | NOT STARTED |                   |
 | 6     | Picker page and reveal flow            | NOT STARTED |                   |
@@ -170,3 +170,46 @@ create the admin user in Supabase Auth and list that email in `ADMIN_EMAILS`.
   return 200; `/admin`, `/admin/participants` redirect (307) to `/admin/login`
   while signed out.
 - Known issues: none in the code; manual UI checks still need your confirmation.
+
+### Phase 3 — READY FOR USER TEST (2026-12-07)
+
+**What changed**
+- `/` is now the participant login: a searchable list of **active** participant
+  names (names only, no photos/codes) and a 4-digit code field with a numeric
+  mobile keypad. It redirects to `/pick` when a valid session already exists and
+  keeps the `/register` and admin sign-in links visible.
+- `lib/db/participants.ts`: active name list plus an active-participant lookup
+  used to validate sessions (inactive/deleted participants are rejected).
+- `lib/actions/participant-login.ts`:
+  - normalizes the code and compares it in constant time with
+    `crypto.timingSafeEqual`;
+  - increments `failed_attempts` on every failure and locks for 15 minutes at
+    the 5th failure; expired locks start a fresh count;
+  - returns a generic “Name or code is incorrect.” message, or a clear message
+    with the remaining lock minutes;
+  - resets the counters on success, sets the signed session cookie and
+    redirects to `/pick`.
+- `lib/auth/participant-token.ts`: `jose` HS256 session sign/verify (7 days,
+  participant id only). `lib/auth/participant-session.ts`: create, get,
+  require and clear the httpOnly/secure-in-prod/sameSite=lax cookie.
+- `/pick` placeholder shows “Hello {name}” and a logout button; it redirects to
+  `/` without a session. `proxy.ts` now also returns a 307 to `/` for `/pick`
+  when the session cookie is missing/tampered, and clears invalid cookies.
+- `lib/auth/participant-token.test.ts`: 5 tests (round-trip, tampered token,
+  wrong secret, expired token, malformed input).
+- `scripts/smoke-test.mjs` now checks the `/pick` guard.
+
+**Env vars added**
+None. `SESSION_SECRET` (already in `.env.example`) is now required to be 32+
+characters and is used by participant sessions.
+
+**Notes**
+- Access codes are never put in the session cookie and are never logged.
+- Checks: `npm run lint` pass, `npm run build` pass, `npm test` pass (10 tests).
+- Production smoke check (`next start`): `/`, `/register` and `/admin/login`
+  return 200; `/pick` returns 307 to `/` when signed out; admin routes still
+  redirect (307) to `/admin/login`. `npm run test:db` still passes.
+- A temporary signed-cookie check confirmed `/pick` renders the participant name
+  for a valid session and redirects to `/` when the token is tampered with.
+- Known issues: none in the code; manual login/lockout checks still need your
+  confirmation.

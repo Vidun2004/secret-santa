@@ -93,6 +93,7 @@ async function main() {
     "I agree to spend up to LKR 3000 for my gift",
   );
   await expectPage("admin login page", "/admin/login", "Admin sign in");
+  await expectRedirect("participant pick guard", "/pick", "/");
   await expectRedirect("admin dashboard guard", "/admin", "/admin/login");
   await expectRedirect(
     "participants guard",
