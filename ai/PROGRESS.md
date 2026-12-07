@@ -6,9 +6,9 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
 | Phase | Name                                   | Status      | User confirmed on |
 |-------|----------------------------------------|-------------|-------------------|
 | 0     | Project setup and theme foundation     | CONFIRMED   | 2026-12-07        |
-| 1     | Database, storage and security         | READY FOR USER TEST |             |
-| 2     | Admin login and participant management | NOT STARTED |                   |
-| 3     | Participant login (name + PIN)         | NOT STARTED |                   |
+| 1     | Database, storage and security         | CONFIRMED   | 2026-12-07        |
+| 2     | Admin login and participant management | READY FOR USER TEST |            |
+| 3     | Participant login (name + access code) | NOT STARTED |                   |
 | 4     | Draw engine                            | NOT STARTED |                   |
 | 5     | Curved mystery carousel component      | NOT STARTED |                   |
 | 6     | Picker page and reveal flow            | NOT STARTED |                   |
@@ -104,3 +104,57 @@ project is required before the manual tests can pass.
   correct.
 - Checks: `npm run lint` pass, `npm run build` pass, `npm test` pass (0 tests).
 - Known issues: manual tests blocked until the Supabase project exists.
+
+### Phase 2 — READY FOR USER TEST (2026-12-07)
+
+**What changed**
+- Onboarding spec applied across `ai/00-overview.md`, `ai/01-architecture.md` and
+  the Phase 2/3/7/8 docs: participants self-register at `/register`, consent to
+  LKR 3000, and get a unique recoverable **4-digit access code**.
+- `supabase/migrations/0004_onboarding.sql` (additive):
+  - `access_code` (4-digit check), `budget_consent`, `consent_amount_lkr`
+    (default 3000), `consented_at` on `participants`,
+  - backfills codes for existing rows, then makes `access_code` unique + not null,
+  - consent-requires-timestamp check,
+  - case-insensitive unique index `participants_name_lower_key`,
+  - drops the old `pin_hash` column.
+- `lib/onboarding/access-code.ts` + `access-code.test.ts`: cryptographically random
+  4-digit codes (leading zeros kept), input normalization, 5 unit tests.
+- `lib/actions/register.ts`: zod validation, consent required, registration blocked
+  when `draw_status = 'drawn'`, retries code collisions, unique/case-insensitive
+  name handling, generic errors (no codes logged).
+- `/register` page + `components/register/register-form.tsx`: name field, required
+  consent checkbox (“I agree to spend up to LKR 3000 for my gift”), success screen
+  with the code and a copy button, closed state after the draw.
+- `lib/actions/admin-participants.ts`: server actions for edit (name, department,
+  photo upload/removal), delete (+ photo cleanup), active toggle, view access code,
+  reset access code (clears locks). All are guarded by `requireAdmin()` and blocked
+  while the draw is locked.
+- Admin auth: `/admin/login` with Supabase Auth email+password,
+  `ADMIN_EMAILS` allowlist, `lib/auth/admin.ts` (`getAdminSession`,
+  `requireAdmin`), logout action, `proxy.ts` route guard (Next 16 proxy).
+- `/admin` dashboard (counts, draw status, reveal progress), `/admin/participants`
+  table (search, thumbnails, toggle, view/reset code, edit dialog, delete confirm,
+  copy registration link), `/admin/draw` status placeholder for Phase 4.
+- `lib/db/admin.ts`, `lib/db/registration.ts`, batch signed-photo URL helper.
+- Home page now leads with **Register now** and an admin sign-in link.
+- shadcn `checkbox` and `switch` added. Removed the now-unused `bcryptjs`
+  dependency (codes are recoverable by design).
+
+**Env vars added**
+None. `ADMIN_EMAILS` and the Supabase keys already exist. **Still required:**
+create the admin user in Supabase Auth and list that email in `ADMIN_EMAILS`.
+
+**Notes**
+- **`0004_onboarding.sql` has NOT been applied yet.** A live read confirmed
+  `participants.access_code` does not exist, so registration and admin
+  edit/reset actions will fail until you run it. The old `0001-0003` migrations
+  are already applied.
+- Codes are stored recoverably (accepted tradeoff) so the admin can look them up.
+  Codes are only returned to the admin panel or to the participant who just
+  registered, and are never logged.
+- Checks: `npm run lint` pass, `npm run build` pass, `npm test` pass (5 tests).
+- Production smoke check (`next start`): `/`, `/register` and `/admin/login`
+  return 200; `/admin`, `/admin/participants` redirect (307) to `/admin/login`
+  while signed out.
+- Known issues: none in the code; manual tests need the migration + admin user.

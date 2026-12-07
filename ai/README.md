@@ -1,9 +1,10 @@
 # AI Instructions: Secret Santa
 
-You are building **Secret Santa**, a small web app for a company. An admin adds
-participants. Each participant logs in with their name + PIN, spins a Christmas
-themed 3D carousel of mystery gift cards, and it reveals who they are the Secret
-Santa for.
+You are building **Secret Santa**, a small web app for a company. Participants
+join through a shareable `/register` link (name + LKR 3000 budget consent) and
+receive a unique 4-digit access code. Each participant logs in with their name +
+code, spins a Christmas themed 3D carousel of mystery gift cards, and it reveals
+who they are the Secret Santa for.
 
 ## Read these first (in order)
 1. `ai/00-overview.md`: what we are building, stack, decisions already made
@@ -51,5 +52,7 @@ When all tasks in a phase are done:
 ### Never do
 - Never expose who drew whom to the browser before that user reveals.
 - Never return photo URLs for anyone except the user's own revealed pick.
-- Never store PINs in plain text.
+- Access codes are deliberately stored recoverably (4 digits) so the admin can
+  look them up; never log them, never send them to anyone but the admin or the
+  participant who just registered.
 - Never skip the STOP at the end of a phase.

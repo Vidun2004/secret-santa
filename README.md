@@ -1,8 +1,10 @@
 # Secret Santa
 
-Internal company Secret Santa web app. An admin adds participants; each
-participant logs in with their name + PIN and spins a Christmas themed 3D
-carousel of mystery gift cards to reveal who they are Secret Santa for.
+Internal company Secret Santa web app. Participants join through a shareable
+registration link, receive a unique 4-digit access code, and log in with their
+name + code. They then spin a Christmas themed 3D carousel of mystery gift cards
+to reveal who they are Secret Santa for. The admin manages the list and can
+recover any access code.
 
 ## Stack
 
@@ -61,6 +63,7 @@ the service role key, and RLS is enabled with no public policies.
    | 1 | `supabase/migrations/0001_schema.sql` | Tables + single settings row + RLS |
    | 2 | `supabase/migrations/0002_storage.sql` | Private `participant-photos` bucket (2 MB, jpeg/png/webp) |
    | 3 | `supabase/migrations/0003_draw_function.sql` | `start_draw()` / `reset_draw()` RPCs, service role only |
+   | 4 | `supabase/migrations/0004_onboarding.sql` | Self-registration: 4-digit access codes + consent fields |
 
    If you use the Supabase CLI instead, the same files work as regular
    migrations (`supabase db push`).

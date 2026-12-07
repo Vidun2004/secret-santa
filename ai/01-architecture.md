@@ -7,15 +7,18 @@
 - Tables have RLS **enabled with no policies for anon/authenticated**, so the public
   API key can read nothing. (The admin panel also goes through server code.)
 - Admin = a Supabase Auth user (email + password) whose email is in an allowlist
-  (`ADMIN_EMAILS` env var) or flagged in `app_metadata`. Check this on the server for
-  every admin action and in middleware for `/admin/*`.
+  (`ADMIN_EMAILS` env var). Check this on the server for
+  every admin action and in `proxy.ts` (Next 16's middleware) for `/admin/*`.
 - Participant session = signed, httpOnly, secure, sameSite=lax cookie (use `jose`)
   containing only `participantId` and expiry. Verify on every server action.
-- PINs: 6 digits, stored hashed (bcrypt via `bcryptjs`, or argon2). Never log PINs.
-  Show the plain PIN to the admin only once at creation/reset.
-- Brute force protection: count failed attempts per participant; after 5 failures lock
+- Access codes: unique 4-digit numeric, **stored recoverable** (plain text column) so
+  the admin can look a code up and hand it back. This is a deliberate tradeoff; the
+  code is never sent to the browser except to the admin panel and never logged.
+  Brute force protection: count failed attempts per participant; after 5 failures lock
   for 15 minutes (columns `failed_attempts`, `locked_until`). Generic error messages.
-- Photos: private bucket `participant-photos`. A signed URL (60 s TTL) is generated on
+- Registration consent: `budget_consent`, `consent_amount_lkr` and `consented_at` are
+  stored server-side at registration; the checkbox is required.
+- Photos: private bucket `participant-photos`. A signed URL (5 min TTL) is generated on
   the server **only** when a participant reveals/re-views their own pick. The admin panel
   may create signed URLs for thumbnails of participants it manages.
 - The draw table (who -> whom) is never selected by any client-facing query except
@@ -29,7 +32,11 @@ participants (
   name text not null unique,
   department text,                       -- optional, display only
   photo_path text,                       -- path inside private bucket
-  pin_hash text not null,
+  access_code text not null unique       -- 4 digits, recoverable by admin
+    check (access_code ~ '^[0-9]{4}$'),
+  budget_consent boolean not null default false,
+  consent_amount_lkr int not null default 3000,
+  consented_at timestamptz,              -- set when budget_consent = true
   failed_attempts int not null default 0,
   locked_until timestamptz,
   is_active boolean not null default true,
@@ -84,26 +91,30 @@ once as giver and once as receiver.
 
 ## Routes
 ```
-/                      participant login (name picker + PIN)
+/register              public self-registration (name + consent -> 4-digit code)
+/                      participant login (name picker + 4-digit code)
 /pick                  carousel + reveal (requires participant session)
 /admin/login           admin login
 /admin                 dashboard: counts, draw status, reveal progress (no pairings)
-/admin/participants    list, add, edit, delete, upload photo, reset PIN
+/admin/participants    list, edit, delete, upload photo, view/recover code
 /admin/draw            start draw / reset draw
 /dev/carousel          (dev only, phase 5) standalone carousel test page
 ```
 
 ## Suggested structure
 ```
-app/(public)/page.tsx
-app/(public)/pick/page.tsx
-app/admin/(auth)/login/page.tsx
+app/page.tsx                    participant login (phase 3)
+app/register/page.tsx           public self-registration
+app/pick/page.tsx
+app/admin/login/page.tsx
 app/admin/(protected)/...
 components/ui/*        (shadcn)
 components/carousel/*  (phase 5)
 components/theme/*     (snow, garland, etc.)
 lib/supabase/{admin,server,browser}.ts
-lib/auth/{participant-session,admin-guard}.ts
+lib/auth/{participant-session,admin}.ts
+lib/onboarding/access-code.ts
+lib/actions/{register,admin-participants}.ts
 lib/draw/{generate,generate.test}.ts
 supabase/migrations/*.sql
 ```

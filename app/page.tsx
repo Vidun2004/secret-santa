@@ -1,5 +1,7 @@
-import { Gift, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Gift, LockKeyhole } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -8,6 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { eventTitle } from "@/lib/config";
+import { cn } from "@/lib/utils";
 
 export default function Home() {
   return (
@@ -31,21 +34,39 @@ export default function Home() {
           </p>
 
           <CardTitle className="text-3xl leading-tight text-balance sm:text-4xl">
-            Something magical is on its way
+            Join the office Secret Santa
           </CardTitle>
 
           <CardDescription className="max-w-sm text-pine-soft/70">
-            The office Secret Santa is being wrapped up. Soon you will spin a
-            carousel of mystery gifts and discover who you are Secret Santa for.
+            Register with your name, agree to the LKR 3000 gift budget, and get
+            your own 4-digit access code. The mystery carousel opens soon.
           </CardDescription>
         </CardHeader>
 
         <CardContent className="flex flex-col items-center gap-4 pb-8 text-center">
           <Badge className="h-8 gap-1.5 rounded-full bg-santa-red px-4 text-sm text-cream">
-            <Sparkles className="size-4" aria-hidden="true" />
-            Coming soon
+            Register to join
           </Badge>
-          <p className="text-xs text-pine-soft/55">Shh... keep it secret.</p>
+
+          <Link
+            href="/register"
+            className={cn(buttonVariants({ size: "lg" }), "gap-2 px-6")}
+          >
+            Register now
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+
+          <p className="flex items-center gap-1.5 text-xs text-pine-soft/55">
+            <LockKeyhole className="size-3.5" aria-hidden="true" />
+            Already registered? Participant sign-in arrives with the carousel.
+          </p>
+
+          <Link
+            href="/admin/login"
+            className="text-xs text-pine-soft/45 underline underline-offset-4 hover:text-pine-soft/70"
+          >
+            Admin sign in
+          </Link>
         </CardContent>
       </Card>
     </section>

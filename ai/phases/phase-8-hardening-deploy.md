@@ -8,7 +8,7 @@ Safe, deployed, documented.
    - service role key only in server code (`grep` the client bundle / repo for it),
    - RLS enabled on all tables, anon key can read nothing,
    - no pairing data in any client-facing response before reveal,
-   - PINs hashed, no PIN logging, lock-out works,
+   - access codes stored recoverably by design, never logged, lock-out works,
    - cookies httpOnly/secure/sameSite, `SESSION_SECRET` strong,
    - security headers (CSP reasonably tight for three.js, X-Frame-Options, Referrer-Policy),
    - dev routes (`/dev/*`, `/api/dev/*`) are not reachable in production.
@@ -21,7 +21,7 @@ Safe, deployed, documented.
 
 ## Manual Test Script (user)
 1. Production URL loads over HTTPS with the correct branding.
-2. Admin logs in, adds the real participants, hands out PINs.
+2. Admin logs in, shares the registration link, and recovers codes when needed.
 3. Rehearsal with 3 to 4 fake users: draw, reveal, return visit all work; then reset and clean up.
 4. `/dev/carousel` and `/api/dev/health` return 404 in production.
 5. Security checklist results reviewed and accepted by you.

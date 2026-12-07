@@ -11,8 +11,8 @@ Make it feel like a real festive product, per `ai/02-design-system.md`.
 3. Polish the login page, picker page, reveal card and admin screens: spacing, empty states,
    skeleton loaders, error states, 404 and error pages themed.
 4. Page titles, favicon (festive), Open Graph tags, `viewport` / theme-color meta.
-5. Accessibility pass: labels, focus order, contrast, keyboard use for the name picker and PIN,
-   alt text on photos.
+5. Accessibility pass: labels, focus order, contrast, keyboard use for the name picker and
+   access code, alt text on photos.
 6. Micro-interactions with framer-motion (card hover, button press, reveal).
 
 ## Manual Test Script (user)
