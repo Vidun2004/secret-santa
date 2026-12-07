@@ -20,11 +20,11 @@
   by the code-only login.
 - Registration consent: `budget_consent`, `consent_amount_lkr` and `consented_at` are
   stored server-side at registration; the checkbox is required.
-- Photos: private bucket `participant-photos`. A signed URL (5 min TTL) is generated on
-  the server **only** when a participant reveals/re-views their own pick. The admin panel
+- Photos: private bucket `participant-photos`. A signed URL (60 second TTL) is generated
+  on the server **only** when a participant reveals/re-views their own pick. The admin panel
   may create signed URLs for thumbnails of participants it manages.
-- The draw table (who -> whom) is never selected by any client-facing query except
-  "my own pick".
+- Pairings (`draw_assignments`) are loaded for a participant only for their own row, and
+  only after they reveal. The admin intentionally sees every pairing and reveal status.
 
 ## Data model
 
@@ -67,21 +67,27 @@ app_settings (                           -- single row (id = 1)
 Storage: private bucket `participant-photos`, max ~2 MB per file, allowed
 `image/jpeg, image/png, image/webp`.
 
-## Draw algorithm (predetermined single cycle)
+## Draw algorithm (single cycle, optional forced pairs)
 Triggered by the admin ("Start draw") on the server only:
-1. Load active participants. Require **at least 3** (with 2 it is just a swap, still valid
-   but warn; with <2 refuse).
-2. Shuffle with Fisher-Yates using `crypto.randomInt` (not `Math.random`).
-3. Assign `shuffled[i] -> shuffled[(i + 1) % n]`. This is a single cycle, so nobody
-   gets themselves and everybody is a receiver exactly once.
-4. Insert all rows in **one transaction** (Postgres function / RPC) and set
+1. Load active participants. Require **at least 2** (2 is just a swap; warn for small
+   groups). Refuse with fewer than 2 or when the configured forced pairs make a valid
+   draw impossible.
+2. Optional: the admin predefines giver→receiver pairs in the browser before starting.
+   The server validates them (known active ids, no self-pairs, no duplicate giver or
+   receiver) and keeps them.
+3. Shuffle with Fisher-Yates using `crypto.randomInt` (not `Math.random`).
+4. With no forced pairs: assign `shuffled[i] -> shuffled[(i + 1) % n]`, a single cycle,
+   so nobody gets themselves and everybody is a receiver exactly once.
+   With forced pairs: keep the forced edges and fill the remaining givers/receivers as a
+   random derangement.
+5. Insert all rows in **one transaction** (Postgres function / RPC) and set
    `draw_status = 'drawn'`. If the draw already exists, refuse unless the admin
    explicitly resets it (confirm dialog; reset deletes all assignments).
-5. Adding/removing participants after the draw is **blocked** (or requires a full reset)
+6. Adding/removing participants after the draw is **blocked** (or requires a full reset)
    so the cycle stays valid.
 
-Unit-test step 2 to 3: for many random sizes, assert no self-assignment, every id appears
-once as giver and once as receiver.
+Unit-test steps 3 to 4: for many random sizes, assert no self-assignment, every id
+appears once as giver and once as receiver, and forced edges are preserved.
 
 ## Reveal flow
 - `getMyPickStatus()`: returns `{ status: 'not_drawn' | 'ready' | 'revealed' }` and, only
@@ -97,9 +103,11 @@ once as giver and once as receiver.
 /                      participant login (4-digit code only, no name list)
 /pick                  carousel + reveal (requires participant session)
 /admin/login           admin login
-/admin                 dashboard: counts, draw status, reveal progress (no pairings)
+/admin                 dashboard: counts, draw status, reveal progress, all pairings
 /admin/participants    list, edit, delete, upload photo, view/recover code
-/admin/draw            start draw / reset draw
+/admin/draw            force pairs, start draw, reset draw, reveal progress
+/admin/pairings        full giver → receiver table + reveal timestamps
+/admin/settings        event title
 /dev/carousel          (dev only, phase 5) standalone carousel test page
 ```
 

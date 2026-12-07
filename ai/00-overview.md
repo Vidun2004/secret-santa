@@ -6,7 +6,9 @@ shareable link.
 
 ## Users
 - **Admin**: manages participants (edit/remove/upload photo), can view/recover a
-  participant's access code, starts the draw, sees who has revealed (NOT who got whom).
+  participant's access code, can predefine/force pairings, starts the draw, and sees
+  every pairing plus who has revealed. (Admin visibility of pairings is intentional
+  and supersedes the earlier "admin never sees who got whom" rule.)
 - **Participant**: registers with name + budget consent (gets a unique 4-digit code),
   logs in with that code only, picks (reveals) their person once, can come back later and
   see the same result again.
@@ -41,8 +43,9 @@ shareable link.
   (the cycle must stay valid; a full reset is required first).
 - Draw rule is simple: anyone except themselves, everyone gets exactly one
   person, everyone is picked exactly once.
-- Draw is **predetermined** by the server when the admin starts it. The carousel
-  is only the reveal animation (see architecture).
+- Draw is **predetermined** by the server when the admin starts it. The admin may
+  force some giver→receiver pairs beforehand; everyone else is drawn randomly. The
+  carousel is only the reveal animation (see architecture).
 - Cards are anonymous until the reveal. Photos live in a **private** Supabase bucket.
 - Christmas theme, with the company name and logo.
 
