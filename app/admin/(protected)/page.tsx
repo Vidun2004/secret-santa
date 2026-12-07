@@ -112,7 +112,7 @@ async function DashboardContent() {
         </Card>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-3">
         <Card className="border-gold/20 bg-cream text-pine-soft">
           <CardHeader>
             <div className="flex items-center gap-2 text-santa-red">
@@ -145,8 +145,8 @@ async function DashboardContent() {
               <CardTitle>Draw</CardTitle>
             </div>
             <CardDescription className="text-pine-soft/65">
-              Pair everyone randomly and start the reveal. The draw controls
-              arrive in the next build phase.
+              Force a few pairings for fun, start the draw and reset it if you
+              need to change something.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -157,7 +157,31 @@ async function DashboardContent() {
                 "gap-1.5 border-pine-soft/20 text-pine-soft",
               )}
             >
-              View draw status
+              Open draw controls
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </CardContent>
+        </Card>
+
+        <Card className="border-gold/20 bg-cream text-pine-soft">
+          <CardHeader>
+            <div className="flex items-center gap-2 text-santa-red">
+              <Eye className="size-4" aria-hidden="true" />
+              <CardTitle>Pairings</CardTitle>
+            </div>
+            <CardDescription className="text-pine-soft/65">
+              See who gives to whom and who has already revealed their gift.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link
+              href="/admin/pairings"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "gap-1.5 border-pine-soft/20 text-pine-soft",
+              )}
+            >
+              View pairings
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </CardContent>
@@ -165,7 +189,8 @@ async function DashboardContent() {
       </div>
 
       <p className="text-xs text-cream/35">
-        Pairings are never shown to the admin. Only counts are visible.
+        Admin view only: you can see every pairing and reveal status. Participants
+        still only ever see their own Secret Santa.
       </p>
     </div>
   );

@@ -18,8 +18,13 @@ describe("participant session token", () => {
 
   it("rejects a tampered token", async () => {
     const token = await signParticipantToken(participantId, secret);
-    const lastCharacter = token.at(-1);
-    const tampered = `${token.slice(0, -1)}${lastCharacter === "a" ? "b" : "a"}`;
+    // Change the first signature byte. Changing the very last base64 character
+    // can occasionally decode to the same bytes because of unused trailing bits.
+    const signatureStart = token.lastIndexOf(".") + 1;
+    const original = token[signatureStart] ?? "a";
+    const tampered = `${token.slice(0, signatureStart)}${
+      original === "a" ? "b" : "a"
+    }${token.slice(signatureStart + 1)}`;
 
     await expect(verifyParticipantToken(tampered, secret)).resolves.toBeNull();
   });

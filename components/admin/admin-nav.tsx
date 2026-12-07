@@ -9,6 +9,8 @@ const items = [
   { href: "/admin", label: "Dashboard", exact: true },
   { href: "/admin/participants", label: "Participants", exact: false },
   { href: "/admin/draw", label: "Draw", exact: false },
+  { href: "/admin/pairings", label: "Pairings", exact: false },
+  { href: "/admin/settings", label: "Settings", exact: false },
 ];
 
 export function AdminNav() {

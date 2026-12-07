@@ -101,6 +101,21 @@ async function main() {
     "/admin/login",
   );
   await expectRedirect("draw guard", "/admin/draw", "/admin/login");
+  await expectRedirect("pairings guard", "/admin/pairings", "/admin/login");
+  await expectRedirect("settings guard", "/admin/settings", "/admin/login");
+
+  try {
+    const response = await get("/this-page-does-not-exist");
+    const body = await response.text();
+
+    if (response.status === 404 && body.includes("not under the tree")) {
+      pass("themed 404 page", "/this-page-does-not-exist");
+    } else {
+      fail("themed 404 page", `got ${response.status}`);
+    }
+  } catch (error) {
+    fail("themed 404 page", error instanceof Error ? error.message : String(error));
+  }
 
   try {
     const response = await get("/api/dev/health");

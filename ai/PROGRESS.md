@@ -8,12 +8,12 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
 | 0     | Project setup and theme foundation     | CONFIRMED   | 2026-12-07        |
 | 1     | Database, storage and security         | CONFIRMED   | 2026-12-07        |
 | 2     | Admin login and participant management | CONFIRMED   | 2026-12-07        |
-| 3     | Participant login (4-digit code only) | READY FOR USER TEST |            |
-| 4     | Draw engine                            | NOT STARTED |                   |
-| 5     | Curved mystery carousel component      | NOT STARTED |                   |
-| 6     | Picker page and reveal flow            | NOT STARTED |                   |
-| 7     | Christmas polish and branding          | NOT STARTED |                   |
-| 8     | Hardening and deploy                   | NOT STARTED |                   |
+| 3     | Participant login (4-digit code only) | CONFIRMED   | 2026-12-07        |
+| 4     | Draw engine                            | READY FOR USER TEST |            |
+| 5     | Curved mystery carousel component      | READY FOR USER TEST |            |
+| 6     | Picker page and reveal flow            | READY FOR USER TEST |            |
+| 7     | Christmas polish and branding          | READY FOR USER TEST |            |
+| 8     | Hardening and deploy                   | READY FOR USER TEST |            |
 
 ## Notes / change log
 (The agent appends here after each phase: files changed, migrations, env vars, known issues.)
@@ -211,3 +211,91 @@ characters and is used by participant sessions.
   registered names, code-only login redirects to `/pick`, the session shows the
   correct name, and a wrong code is rejected.
 - Known issues: none in the code; manual UI checks still need your confirmation.
+
+### Phase 3 — CONFIRMED (2026-12-07)
+
+Confirmed by the user after the code-only login test. No code changes after the
+confirmation.
+
+### Phases 4–8 (combined pass) — READY FOR USER TEST (2026-12-07)
+
+**What changed**
+- **Draw engine** (`lib/draw/generate.ts`): Fisher-Yates with `crypto.randomInt`;
+  no forced pairs returns one single cycle; forced giver→receiver pairs are kept
+  and the rest becomes a valid derangement. Supports a forced giver with no
+  receiver (random receiver chosen). Rejects self-pairs, duplicate givers or
+  receivers, unknown ids and impossible setups. Tests cover counts 2–50, single
+  cycle checks, forced pairs and impossible setups (16 unit tests total).
+- **Admin draw** (`/admin/draw`): live status, active count, optional pre-draw
+  pairing planner (manual or surprise pair), start confirmation, reset dialog
+  requiring `RESET`, reveal progress table, and the full giver → receiver table
+  after the draw. The plan is saved in the admin browser's `localStorage` until
+  the draw starts, then cleared. The old "admin never sees pairings" copy is
+  gone — admin visibility is now explicit throughout.
+- **Admin pairings** (`/admin/pairings`): full pairing table with departments,
+  reveal status/timestamps, and summary cards. Added to admin navigation.
+- **Admin settings** (`/admin/settings`): event title editor, persisted in
+  `app_settings.event_title`. The header, footer, home, register and picker
+  screens read the saved title (fallback to `lib/config.ts`).
+- **Carousel** (`components/carousel/*`): `three` + `@react-three/fiber`, dynamic
+  client import with `ssr: false`, canvas-generated gift-wrap textures, bend
+  0/3/6/9, configurable items per screen, drag + momentum, drop animation,
+  `spinAndLand(target?)` returning the landed index and firing `onLanded`.
+  Reduced-motion and no-WebGL users get a DOM card fallback with the same
+  contract. Rendering pauses when the tab/page is hidden or offscreen.
+  Dev playground at `/dev/carousel` (404 in production).
+- **Picker / reveal** (`/pick`): `not_drawn` message without a carousel;
+  `ready` carousel + big **Pick my Secret Santa** button; spin and server
+  response wait for each other; idempotent reveal action sets `revealed_at`;
+  DOM reveal card with photo (60-second signed URL), department, placeholder
+  avatar, confetti and replay; returning visitors skip the spin. No receiver
+  data is loaded before the reveal.
+- **Polish**: CSS snowfall layer, animated garland lights, themed 404 and error
+  pages, festive favicon (`app/icon.svg`), Open Graph/Twitter metadata, viewport
+  theme colour, reduced-motion handling.
+- **Hardening**: login rate limiting (15 failed codes per IP per 10 minutes,
+  in memory per server instance), CSP and security headers (frame deny, nosniff,
+  referrer policy, permissions policy, HSTS), production 404 guards for
+  `/dev/*` and `/api/dev/*`, and a demo seed script.
+- **Docs**: README now covers event-day admin steps, deployment to Vercel,
+  Supabase auth URL setup, troubleshooting and the security tradeoffs.
+
+**Env vars added**
+- `NEXT_PUBLIC_SITE_URL` (optional; metadata/Open Graph base URL).
+- Added dev dependency `@types/three`.
+
+**Migrations**
+- None. `app_settings.event_title` already exists from `0001_schema.sql`.
+- Forced/predefined pairings are a pre-draw browser plan; no new table.
+
+**Checks**
+- `npm run lint`: pass.
+- `npm test`: 16 tests pass (draw engine, tokens, access codes).
+- `npm run build`: pass.
+- `npm run test:smoke`: pass (home, register, admin login, all admin guards,
+  themed 404, dev health).
+- `npm run test:db`: pass (migration 0004 columns/constraints).
+- Production smoke (`next start -p 3101`): pass — home, register, admin login,
+  every admin guard, themed 404, `/dev/carousel` and `/api/dev/health` both 404,
+  and the CSP/security headers are present.
+- End-to-end draw/reveal rehearsal on the production build (6 seeded demo
+  participants): login → `/pick` shows the carousel with no other names, spin
+  target absent before reveal, reveal shows only the receiver, returning visit
+  keeps the same person, reset reopens the draw. Demo rows removed afterwards.
+- Service role key check: absent from `.next/static`.
+
+**Fixes found during the rehearsal**
+- `reset_draw()` failed when called through PostgREST because Supabase enables
+  `pg_safeupdate` (`DELETE requires a WHERE clause`). Migration `0003` now uses
+  `delete ... where giver_id is not null`, and the server action resets through
+  the REST client with the same explicit filter so it works without re-running
+  the RPC.
+
+**Known / notes**
+- Admin pairing plans live in the admin browser until the draw starts. If the
+  admin switches device or clears site data, the plan is lost (nothing else is
+  affected).
+- Login rate limiting is per server instance. Behind Vercel this is a best-effort
+  speed bump, which is appropriate for the accepted code-only login tradeoff.
+- The CSP allows `https://*.supabase.co`; add a custom Supabase storage domain to
+  `next.config.ts` if you use one.

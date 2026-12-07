@@ -13,8 +13,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { companyName, eventTitle } from "@/lib/config";
+import { companyName } from "@/lib/config";
 import { getRegistrationStatus } from "@/lib/db/registration";
+import { getEventTitle } from "@/lib/db/settings";
 
 export const metadata: Metadata = {
   title: "Register",
@@ -34,7 +35,10 @@ async function RegistrationCard() {
   // Reads the draw status at request time (Cache Components has no
   // `export const dynamic`).
   await connection();
-  const status = await getRegistrationStatus();
+  const [status, eventTitle] = await Promise.all([
+    getRegistrationStatus(),
+    getEventTitle(),
+  ]);
 
   if (status === "drawn") {
     return (

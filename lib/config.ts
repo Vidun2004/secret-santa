@@ -1,8 +1,9 @@
 /**
  * App-wide branding config.
  *
- * The event title will come from `app_settings` later (Phase 7); until then
- * this constant is the default.
+ * The event title is editable in `/admin/settings` and stored in
+ * `app_settings.event_title`; this constant is the fallback and the default for
+ * a fresh database.
  */
 export const companyName =
   process.env.NEXT_PUBLIC_COMPANY_NAME?.trim() || "Our Company";

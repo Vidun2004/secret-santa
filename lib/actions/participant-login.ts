@@ -8,6 +8,12 @@ import {
   normalizeAccessCode,
 } from "@/lib/onboarding/access-code";
 import { getActiveParticipantByCode } from "@/lib/db/participants";
+import {
+  clearLoginFailures,
+  getLoginClientKey,
+  isLoginRateLimited,
+  recordFailedLogin,
+} from "@/lib/security/rate-limit";
 
 export type ParticipantLoginState = {
   error?: string;
@@ -37,6 +43,17 @@ export async function loginParticipant(
     };
   }
 
+  const clientKey = await getLoginClientKey();
+  const rateLimit = isLoginRateLimited(clientKey);
+
+  if (rateLimit.limited) {
+    return {
+      error: `Too many incorrect codes. Please wait ${Math.ceil(
+        rateLimit.retryAfterSeconds / 60,
+      )} minute(s) and try again.`,
+    };
+  }
+
   let participant;
 
   try {
@@ -46,9 +63,11 @@ export async function loginParticipant(
   }
 
   if (!participant) {
+    recordFailedLogin(clientKey);
     return { error: GENERIC_ERROR };
   }
 
+  clearLoginFailures(clientKey);
   await createParticipantSession(participant.id);
   redirect("/pick");
 }

@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getParticipantSession } from "@/lib/auth/participant-session";
-import { eventTitle } from "@/lib/config";
+import { getEventTitle } from "@/lib/db/settings";
 import { cn } from "@/lib/utils";
 
 export default function Home() {
@@ -38,6 +38,8 @@ export default function Home() {
 async function HomeCard() {
   const session = await getParticipantSession();
   if (session) redirect("/pick");
+
+  const eventTitle = await getEventTitle();
 
   return (
     <Card className="relative w-full max-w-lg border-gold/25 bg-cream text-pine-soft shadow-[0_30px_90px_-25px_rgba(0,0,0,0.8)]">

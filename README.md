@@ -1,15 +1,24 @@
 # Secret Santa
 
-Internal company Secret Santa web app. Participants join through a shareable
-registration link, receive a unique 4-digit access code, and log in with that
-code only. They then spin a Christmas themed 3D carousel of mystery gift cards
-to reveal who they are Secret Santa for. The admin manages the list and can
-recover any access code.
+Internal company Secret Santa web app. Colleagues join through a shareable
+registration link and receive a unique 4-digit access code. They log in with
+that code only, spin a Christmas-themed 3D carousel of mystery gifts, and reveal
+who they are Secret Santa for.
+
+The admin manages the participant list and the draw: they can force a few
+pairings before the draw, start or reset it, and see every pairing plus who has
+revealed their gift. Participants only ever see their own person.
+
+> **Security tradeoff:** login is a 4-digit code, stored recoverably so the
+> admin can look it up again. This is intentional for a small office game, not
+> an internet-facing account system. The app adds login rate limiting and keeps
+> all data behind server-only Supabase keys, but a determined guesser is still
+> possible. Use it for your team, not for sensitive accounts.
 
 ## Stack
 
-- Next.js 16 (App Router, TypeScript, strict)
-- Tailwind CSS 4 + shadcn/ui
+- Next.js 16 (App Router, TypeScript, strict, Cache Components)
+- Tailwind CSS 4 + shadcn/ui + framer-motion
 - Supabase (Postgres, private Storage bucket, Auth for the admin)
 - Three.js via `@react-three/fiber` for the carousel
 
@@ -21,7 +30,7 @@ cp .env.example .env.local   # then fill in the values
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. The admin lives at `/admin/login`.
 
 ### Environment variables
 
@@ -36,6 +45,13 @@ full list:
 | `SESSION_SECRET` | 32+ random characters, signs participant sessions |
 | `ADMIN_EMAILS` | Comma separated admin allowlist |
 | `NEXT_PUBLIC_COMPANY_NAME` | Company name used in the branding |
+| `NEXT_PUBLIC_SITE_URL` | Public URL for metadata/Open Graph (optional locally) |
+
+Generate a session secret with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
 ## Supabase setup
 
@@ -68,7 +84,11 @@ the service role key, and RLS is enabled with no public policies.
    If you use the Supabase CLI instead, the same files work as regular
    migrations (`supabase db push`).
 
-4. Verify:
+4. Create the admin user in **Authentication → Users → Add user** (email +
+   password). Put the same email in `ADMIN_EMAILS` in `.env.local`. Only emails
+   on that allowlist can use the admin area.
+
+5. Verify:
    - Table editor shows `participants`, `draw_assignments`, `app_settings`
      with RLS enabled on each.
    - `app_settings` contains exactly one row with `draw_status = open`.
@@ -76,7 +96,26 @@ the service role key, and RLS is enabled with no public policies.
    - `http://localhost:3000/api/dev/health` returns row counts (dev only; the
      route is a 404 in production).
 
-The admin Auth user is created in Phase 2 (see `ai/phases/phase-2-admin.md`).
+## How to run the event
+
+1. **Share registration.** Send colleagues `/register`. They enter their name,
+   optional department, an optional photo, and confirm the LKR 3,000 budget.
+   Each person gets a unique 4-digit code on screen.
+2. **Recover codes.** `/admin/participants` shows every participant and their
+   code. Use the copy button if someone loses theirs.
+3. **Optional: force pairings.** On `/admin/draw`, pick a giver and receiver and
+   click **Add pair** (or **Surprise pair**). Plans stay in the admin browser
+   until the draw starts. Everyone not forced is still drawn at random, and
+   nobody can be forced to give to themselves.
+4. **Start the draw.** Confirm the dialog. Registration, edits, deactivation and
+   deletion lock immediately. The pairings table appears.
+5. **Share the picker.** Participants go to `/` and log in with their code. They
+   see the carousel, press **Pick my Secret Santa**, and get their person.
+6. **Track reveals.** `/admin/pairings` shows every giver → receiver and who has
+   revealed. Returning participants see the same person without another spin.
+7. **Reset if needed.** On `/admin/draw`, use **Reset draw** and type `RESET`.
+   This deletes all pairings and reveals, reopens registration and returns the
+   status to open. The event title can be changed on `/admin/settings`.
 
 ## Scripts
 
@@ -85,9 +124,11 @@ The admin Auth user is created in Phase 2 (see `ai/phases/phase-2-admin.md`).
 | `npm run dev` | Start the dev server |
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
-| `npm test` | Vitest (unit tests) |
-| `npm run test:smoke` | Route smoke test (needs `npm run dev` running) |
+| `npm test` | Vitest (draw engine, tokens, access codes) |
+| `npm run test:smoke` | Route smoke test (needs `npm run dev` or a deployed URL) |
 | `npm run test:db` | Migration + constraint check (writes and removes one temp row) |
+| `npm run seed:demo` | Add demo participants (codes 9001-9006) to a dev database |
+| `npm run seed:demo -- --cleanup` | Remove the demo participants again |
 
 ## Testing
 
@@ -106,6 +147,18 @@ npm run test:smoke
 # Validates migration 0004 and the access-code/consent constraints.
 # Creates one `__smoke_...` participant, checks it, then deletes it.
 npm run test:db
+
+# Optional: six demo people for a full rehearsal.
+npm run seed:demo
+```
+
+For a production build:
+
+```bash
+npm run build
+npx next start -p 3101
+# in another terminal
+BASE_URL=http://localhost:3101 npm run test:smoke
 ```
 
 For a deployed preview, point the smoke test at it:
@@ -114,10 +167,65 @@ For a deployed preview, point the smoke test at it:
 BASE_URL=https://your-preview.vercel.app npm run test:smoke
 ```
 
-`/api/dev/health` is expected to be 404 in production; the smoke test treats
-that as a warning, not a failure.
+`/api/dev/health` and `/dev/carousel` are expected to be 404 in production; the
+smoke test treats that as expected.
+
+## Deploying to Vercel
+
+1. Push the repo to GitHub and import it in Vercel. The framework preset is
+   detected automatically (Next.js).
+2. Add every variable from `.env.example` in **Project → Settings →
+   Environment Variables**. Use production values for `NEXT_PUBLIC_SITE_URL`,
+   `SESSION_SECRET` and `ADMIN_EMAILS`.
+3. In Supabase, set **Authentication → URL Configuration**:
+   - **Site URL**: your production URL (for example
+     `https://secret-santa.example.com`).
+   - **Redirect URLs**: add the same URL and any preview URL you use for admin
+     sign-in.
+4. Deploy, then run `BASE_URL=https://your-domain npm run test:smoke`.
+5. Optional custom domain: add it in Vercel and repeat step 3 with the custom
+   domain.
+
+The app sets a Content-Security-Policy, `X-Frame-Options: DENY`,
+`Referrer-Policy`, `X-Content-Type-Options` and HSTS. The CSP currently allows
+`https://*.supabase.co` for database and photo traffic. If you use a custom
+Supabase storage domain, add it to the CSP in `next.config.ts`.
+
+## Troubleshooting
+
+- **"SESSION_SECRET must be at least 32 characters"** — generate a new secret
+  with the command above and restart `npm run dev`.
+- **Participants cannot register after a draw** — this is intentional. Reset the
+  draw first.
+- **A participant forgot their code** — open `/admin/participants`; the code is
+  shown and copyable.
+- **Admin login says the email is not allowed** — check `ADMIN_EMAILS` and
+  restart. Multiple emails are comma separated.
+- **Photos do not load** — signed URLs expire after 60 seconds by design.
+  Refresh the reveal page. Check that the `participant-photos` bucket exists and
+  is private.
+- **Carousel is missing or static** — the app falls back to a DOM carousel when
+  WebGL is unavailable or the OS asks for reduced motion. This is expected.
+- **"Too many incorrect codes"** — login failures are limited per IP for 10
+  minutes. Wait, then try the code from the admin participants page.
+- **`npm run test:db` fails** — run the migrations from the Supabase SQL editor
+  first, then retry.
+
+## Security notes
+
+- The service role key is imported only through `server-only` modules and never
+  shipped to the browser.
+- RLS is enabled on every table with no anon/authenticated policies. The anon key
+  can read nothing.
+- Participant sessions are signed JWTs in `httpOnly`, `sameSite=lax`, `secure`
+  (in production) cookies.
+- Access codes are stored recoverably by design and never written to logs.
+- Pairings are only loaded for the signed-in participant's row, and only after
+  they reveal. The admin intentionally has full visibility.
+- `/dev/*` pages and `/api/dev/*` routes return 404 in production.
+- Login attempts are rate limited per IP (in memory, per server instance).
 
 ## Project documentation
 
-Product and engineering docs live in `ai/`. Start with `ai/README.md`;
-progress is tracked in `ai/PROGRESS.md`.
+Product and engineering docs live in `ai/`. Start with `ai/README.md`; progress
+is tracked in `ai/PROGRESS.md`.

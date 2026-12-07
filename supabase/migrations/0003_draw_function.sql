@@ -105,7 +105,8 @@ as $$
 begin
   perform pg_advisory_xact_lock(hashtext('secret_santa_draw'));
 
-  delete from public.draw_assignments;
+  delete from public.draw_assignments
+  where giver_id is not null;
 
   update public.app_settings
   set draw_status = 'open',
