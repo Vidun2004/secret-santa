@@ -86,6 +86,36 @@ The admin Auth user is created in Phase 2 (see `ai/phases/phase-2-admin.md`).
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
 | `npm test` | Vitest (unit tests) |
+| `npm run test:smoke` | Route smoke test (needs `npm run dev` running) |
+| `npm run test:db` | Migration + constraint check (writes and removes one temp row) |
+
+## Testing
+
+Start the app in one terminal:
+
+```bash
+npm run dev
+```
+
+Then in a second terminal:
+
+```bash
+# Pages, auth redirects and the dev health route (read-only).
+npm run test:smoke
+
+# Validates migration 0004 and the access-code/consent constraints.
+# Creates one `__smoke_...` participant, checks it, then deletes it.
+npm run test:db
+```
+
+For a deployed preview, point the smoke test at it:
+
+```bash
+BASE_URL=https://your-preview.vercel.app npm run test:smoke
+```
+
+`/api/dev/health` is expected to be 404 in production; the smoke test treats
+that as a warning, not a failure.
 
 ## Project documentation
 

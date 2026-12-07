@@ -140,21 +140,27 @@ project is required before the manual tests can pass.
 - Home page now leads with **Register now** and an admin sign-in link.
 - shadcn `checkbox` and `switch` added. Removed the now-unused `bcryptjs`
   dependency (codes are recoverable by design).
+- Test scripts: `npm run test:smoke` (read-only route/auth checks) and
+  `npm run test:db` (checks the 0004 columns/constraints with a temporary row,
+  then deletes it). Documented in `README.md`.
+- Fixed a dev-mode Cache Components warning: admin auth now calls `connection()`
+  so the admin layout is request-time instead of trying to prerender
+  `Date.now()`/cookies.
 
 **Env vars added**
 None. `ADMIN_EMAILS` and the Supabase keys already exist. **Still required:**
 create the admin user in Supabase Auth and list that email in `ADMIN_EMAILS`.
 
 **Notes**
-- **`0004_onboarding.sql` has NOT been applied yet.** A live read confirmed
-  `participants.access_code` does not exist, so registration and admin
-  edit/reset actions will fail until you run it. The old `0001-0003` migrations
-  are already applied.
+- `0004_onboarding.sql` is **applied** in the live project (verified by
+  `npm run test:db`: columns, code uniqueness/format, consent timestamp, name
+  update and delete all pass).
 - Codes are stored recoverably (accepted tradeoff) so the admin can look them up.
   Codes are only returned to the admin panel or to the participant who just
   registered, and are never logged.
 - Checks: `npm run lint` pass, `npm run build` pass, `npm test` pass (5 tests).
+  `npm run test:db` and `npm run test:smoke` pass.
 - Production smoke check (`next start`): `/`, `/register` and `/admin/login`
   return 200; `/admin`, `/admin/participants` redirect (307) to `/admin/login`
   while signed out.
-- Known issues: none in the code; manual tests need the migration + admin user.
+- Known issues: none in the code; manual UI checks still need your confirmation.
