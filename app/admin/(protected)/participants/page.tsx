@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { AdminPageSkeleton } from "@/components/admin/admin-page-skeleton";
 import { ParticipantsManager } from "@/components/admin/participants-manager";
 import { getAdminOverview, getAdminParticipants } from "@/lib/db/admin";
 
@@ -6,7 +8,15 @@ export const metadata: Metadata = {
   title: "Participants",
 };
 
-export default async function AdminParticipantsPage() {
+export default function AdminParticipantsPage() {
+  return (
+    <Suspense fallback={<AdminPageSkeleton />}>
+      <ParticipantsContent />
+    </Suspense>
+  );
+}
+
+async function ParticipantsContent() {
   const [participants, overview] = await Promise.all([
     getAdminParticipants(),
     getAdminOverview(),

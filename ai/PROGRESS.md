@@ -143,13 +143,15 @@ project is required before the manual tests can pass.
 - Test scripts: `npm run test:smoke` (read-only route/auth checks) and
   `npm run test:db` (checks the 0004 columns/constraints with a temporary row,
   then deletes it). Documented in `README.md`.
-- Fixed a dev-mode Cache Components warning: admin auth now calls `connection()`
-  so the admin layout is request-time instead of trying to prerender
-  `Date.now()`/cookies. The admin segment also exports `instant = false`
-  because it is auth-gated and allowed to block; this stops the remaining
-  “uncached data outside Suspense” navigation warnings.
+- Fixed dev-mode Cache Components warnings: admin auth calls `connection()` so
+  the layout is request-time, and each admin page wraps its database queries in
+  its own `<Suspense>` boundary (with a shared skeleton) so dashboard,
+  participants and draw stream without “uncached data outside Suspense”
+  warnings.
 - Fixed **View code** returning “Could not load that code”: the query returns
   `access_code`, but the parser expected `code`.
+- Fixed the **New code** confirmation staying open after a reset; it now closes
+  immediately and the new code appears in the code dialog.
 
 **Env vars added**
 None. `ADMIN_EMAILS` and the Supabase keys already exist. **Still required:**

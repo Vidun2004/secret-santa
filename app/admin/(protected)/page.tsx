@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight, Eye, Gift, UserCheck, Users } from "lucide-react";
+import { AdminPageSkeleton } from "@/components/admin/admin-page-skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -41,7 +43,15 @@ function statCard(
   );
 }
 
-export default async function AdminDashboardPage() {
+export default function AdminDashboardPage() {
+  return (
+    <Suspense fallback={<AdminPageSkeleton />}>
+      <DashboardContent />
+    </Suspense>
+  );
+}
+
+async function DashboardContent() {
   const overview = await getAdminOverview();
   const drawn = overview.drawStatus === "drawn";
 

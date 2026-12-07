@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { Gift, LockKeyhole } from "lucide-react";
+import { AdminPageSkeleton } from "@/components/admin/admin-page-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -17,7 +19,15 @@ export const metadata: Metadata = {
   title: "Draw",
 };
 
-export default async function AdminDrawPage() {
+export default function AdminDrawPage() {
+  return (
+    <Suspense fallback={<AdminPageSkeleton />}>
+      <DrawContent />
+    </Suspense>
+  );
+}
+
+async function DrawContent() {
   const overview = await getAdminOverview();
   const drawn = overview.drawStatus === "drawn";
 

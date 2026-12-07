@@ -160,6 +160,7 @@ export function ParticipantsManager({
   function resetCode() {
     if (!codeTarget) return;
 
+    setResetConfirmOpen(false);
     setCodeError(null);
     startCodeTransition(async () => {
       const result = await resetParticipantCode(codeTarget.id);
