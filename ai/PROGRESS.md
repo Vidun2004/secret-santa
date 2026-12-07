@@ -9,17 +9,17 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
 | 1     | Database, storage and security         | CONFIRMED   | 2026-12-07        |
 | 2     | Admin login and participant management | CONFIRMED   | 2026-12-07        |
 | 3     | Participant login (4-digit code only) | CONFIRMED   | 2026-12-07        |
-| 4     | Draw engine                            | READY FOR USER TEST |            |
-| 5     | Curved mystery carousel component      | READY FOR USER TEST |            |
-| 6     | Picker page and reveal flow            | READY FOR USER TEST |            |
-| 7     | Christmas polish and branding          | READY FOR USER TEST |            |
+| 4     | Draw engine                            | CONFIRMED   | 2026-12-07        |
+| 5     | Curved mystery carousel component      | CONFIRMED   | 2026-12-07        |
+| 6     | Picker page and reveal flow            | CONFIRMED   | 2026-12-07        |
+| 7     | Christmas polish and branding          | CONFIRMED   | 2026-12-07        |
 | 8     | Hardening and deploy                   | READY FOR USER TEST |            | 
 
 ## Current state (2026-12-07)
 
 - **Where we are:** all code for phases 0–8 is written and passing checks.
-  Phases 4–8 are `READY FOR USER TEST`; none has been confirmed yet, so no
-  later phase may be started until you reply `phase N confirmed`.
+  Phases 0–7 are `CONFIRMED`. Phase 8 stays `READY FOR USER TEST` because
+  deployment is on hold; no later phase work starts until you confirm it.
 - **Phase 8 deployment:** not done. Vercel setup is documented in `README.md`,
   and a local production build was smoke-tested, but no live production URL
   exists yet. `NEXT_PUBLIC_SITE_URL` is still `http://localhost:3000`.
@@ -397,7 +397,7 @@ None.
   `/`, `/register` and `/admin/login`.
 
 **Still open**
-- No phase 4–8 confirmation has been received.
+- Phases 4–7 have since been confirmed by the user; phase 8 is still pending.
 - No production deployment yet.
 - Carousel texture wordmark and viewport `themeColor` deviations are recorded
   above; neither blocks the reveal flow.
@@ -418,3 +418,11 @@ None.
   helper script, not app code).
 - `npm test`: 16 tests pass. `npm run build`: pass.
 - `npm run test:smoke`: 11/11 pass with the draw in the drawn state.
+
+### Phases 4–7 — CONFIRMED (2026-12-07)
+
+The user reported all manual tests for the draw engine, carousel, picker/reveal
+flow and Christmas polish as passed, and chose to mark phases 4–7 confirmed.
+No code changed after the confirmation. Phase 8 remains `READY FOR USER TEST`:
+its security/docs items are complete, but deployment is on hold and no
+production URL exists yet.
