@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Gift, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { logoutParticipantAction } from "@/app/pick/actions";
 import { MysteryCarousel } from "@/components/carousel/MysteryCarousel";
 import type { MysteryCarouselHandle } from "@/components/carousel/types";
@@ -41,7 +41,8 @@ export function PickExperience({
     setBusy(true);
     setError(null);
 
-    const spinPromise = carouselRef.current?.spinAndLand() ?? Promise.resolve(0);
+    const spinPromise =
+      carouselRef.current?.spinAndLand() ?? Promise.resolve(0);
     let result: Awaited<ReturnType<typeof revealMyPick>>;
 
     try {
@@ -75,8 +76,12 @@ export function PickExperience({
       <Reveal className="w-full max-w-xl">
         <Card className="w-full bg-cream text-pine-soft">
           <CardHeader className="items-center gap-2 px-5 pt-5 pb-0 text-center sm:px-6">
-            <p className="text-[11px] font-black tracking-[0.16em] text-pine-soft/60">{eventTitle}</p>
-            <CardTitle className="text-3xl leading-tight sm:text-4xl">Your pick, {participantName}</CardTitle>
+            <p className="text-[11px] font-black tracking-[0.16em] text-pine-soft/60">
+              {eventTitle}
+            </p>
+            <CardTitle className="text-3xl leading-tight sm:text-4xl">
+              Your pick, {participantName}
+            </CardTitle>
           </CardHeader>
 
           <CardContent className="flex flex-col items-center gap-4 px-5 pt-4 pb-5 sm:px-6">
@@ -86,7 +91,12 @@ export function PickExperience({
               onReplay={() => setReplayToken((token) => token + 1)}
             />
             <form action={logoutParticipantAction}>
-              <Button type="submit" variant="ghost" size="sm" className="gap-2 text-pine-soft/65 hover:text-pine-soft">
+              <Button
+                type="submit"
+                variant="ghost"
+                size="sm"
+                className="gap-2 text-pine-soft/65 hover:text-pine-soft"
+              >
                 <LogOut className="size-4" aria-hidden="true" />
                 Sign out
               </Button>
@@ -102,19 +112,24 @@ export function PickExperience({
       <Reveal className="w-full max-w-md">
         <Card className="w-full bg-cream text-pine-soft">
           <CardHeader className="items-center gap-3 px-6 pt-6 pb-0 text-center">
-            <div className="flex size-12 items-center justify-center rounded-xl border-2 border-ink bg-gold text-pine-soft shadow-[3px_3px_0px_0px_var(--ink)]">
-              <Gift className="size-6" aria-hidden="true" />
-            </div>
             <CardTitle className="text-3xl">
-              {view.status === "not_drawn" ? "Draw not started yet" : "Pairing not ready"}
+              {view.status === "not_drawn"
+                ? "Draw not started yet"
+                : "Pairing not ready"}
             </CardTitle>
             <CardDescription className="text-sm font-medium text-pine-soft/70">
-              {view.status === "not_drawn" ? "Check back soon." : "Ask the admin, then refresh."}
+              {view.status === "not_drawn"
+                ? "Check back soon."
+                : "Ask the admin, then refresh."}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex justify-center px-6 pt-5 pb-6">
             <form action={logoutParticipantAction}>
-              <Button type="submit" variant="outline" className="gap-2 bg-white">
+              <Button
+                type="submit"
+                variant="outline"
+                className="gap-2 bg-white"
+              >
                 <LogOut className="size-4" aria-hidden="true" />
                 Sign out
               </Button>
@@ -129,7 +144,9 @@ export function PickExperience({
     <Reveal className="w-full max-w-2xl">
       <Card className="relative w-full bg-cream text-pine-soft">
         <CardHeader className="items-center gap-2 px-5 pt-5 pb-0 text-center sm:px-6">
-          <p className="text-[11px] font-black tracking-[0.16em] text-pine-soft/60">{eventTitle}</p>
+          <p className="text-[11px] font-black tracking-[0.16em] text-pine-soft/60">
+            {eventTitle}
+          </p>
           <CardTitle className="text-3xl leading-tight sm:text-4xl">
             Ready, <span className="text-santa-red">{participantName}</span>?
           </CardTitle>
@@ -140,12 +157,19 @@ export function PickExperience({
 
         <CardContent className="flex flex-col items-center gap-4 px-5 pt-4 pb-5 sm:px-6">
           <motion.div
-            className="relative h-[38svh] min-h-[240px] max-h-[360px] w-full overflow-hidden rounded-xl border-2 border-ink bg-[radial-gradient(circle_at_50%_18%,rgba(242,193,78,0.18),transparent_52%),linear-gradient(180deg,#123f33,#071a14)] shadow-[4px_4px_0px_0px_var(--ink)]"
+            className="relative h-[38svh] min-h-60 max-h-90 w-full overflow-hidden rounded-xl border-2 border-ink bg-[radial-gradient(circle_at_50%_18%,rgba(242,193,78,0.18),transparent_52%),linear-gradient(180deg,#123f33,#071a14)] shadow-[4px_4px_0px_0px_var(--ink)]"
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.35 }}
           >
-            <MysteryCarousel ref={carouselRef} disabled={busy} cardCount={14} bend={6} itemsPerScreen={3.4} className="h-full w-full" />
+            <MysteryCarousel
+              ref={carouselRef}
+              disabled={busy}
+              cardCount={14}
+              bend={6}
+              itemsPerScreen={3.4}
+              className="h-full w-full"
+            />
           </motion.div>
 
           {error ? (
@@ -156,12 +180,23 @@ export function PickExperience({
 
           <div className="flex w-full items-center justify-between gap-3">
             <form action={logoutParticipantAction}>
-              <Button type="submit" variant="ghost" size="sm" className="gap-2 text-pine-soft/60 hover:text-pine-soft">
+              <Button
+                type="submit"
+                variant="ghost"
+                size="sm"
+                className="gap-2 text-pine-soft/60 hover:text-pine-soft"
+              >
                 <LogOut className="size-4" aria-hidden="true" />
                 Sign out
               </Button>
             </form>
-            <Button type="button" size="lg" onClick={() => void reveal()} disabled={busy} className="min-w-48">
+            <Button
+              type="button"
+              size="lg"
+              onClick={() => void reveal()}
+              disabled={busy}
+              className="min-w-48"
+            >
               {busy ? "Picking..." : "Pick my Secret Santa"}
             </Button>
           </div>

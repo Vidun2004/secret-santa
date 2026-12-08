@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { CalendarX2, Gift } from "lucide-react";
+import { Gift } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { RegisterForm } from "@/components/register/register-form";
 import {
@@ -40,9 +40,6 @@ async function RegistrationCard() {
       <Reveal className="w-full max-w-md">
         <Card className="w-full bg-cream text-pine-soft">
           <CardHeader className="items-center gap-3 px-6 pt-6 pb-0 text-center sm:px-7">
-            <div className="flex size-12 items-center justify-center rounded-xl border-2 border-ink bg-gold text-pine-soft shadow-[3px_3px_0px_0px_var(--ink)]">
-              <CalendarX2 className="size-6" aria-hidden="true" />
-            </div>
             <CardTitle className="text-3xl">Registration is closed</CardTitle>
             <CardDescription className="max-w-xs text-sm font-medium text-pine-soft/70">
               The draw has already started.
