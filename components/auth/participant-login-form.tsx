@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import type { ClipboardEvent, KeyboardEvent } from "react";
 import {
   loginParticipant,
   type ParticipantLoginState,
@@ -10,40 +11,135 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+const CODE_LENGTH = 4;
+const EMPTY_DIGITS = Array.from({ length: CODE_LENGTH }, () => "");
+
 export function ParticipantLoginForm() {
-  const [state, formAction, pending] = useActionState<
-    ParticipantLoginState,
-    FormData
-  >(loginParticipant, {});
-  const [code, setCode] = useState("");
+  const [state, formAction, pending] = useActionState<ParticipantLoginState, FormData>(
+    loginParticipant,
+    {},
+  );
+  const [digits, setDigits] = useState<string[]>(EMPTY_DIGITS);
+  const inputs = useRef<Array<HTMLInputElement | null>>([]);
+  const form = useRef<HTMLFormElement | null>(null);
+  const submittedCode = useRef<string | null>(null);
+
+  const code = digits.join("");
+
+  function focusInput(index: number) {
+    const input = inputs.current[index];
+    input?.focus();
+    input?.select();
+  }
+
+  function setDigitsFrom(index: number, raw: string) {
+    const clean = raw.replace(/\D/g, "");
+    if (!clean) {
+      setDigits((prev) => {
+        const next = [...prev];
+        next[index] = "";
+        return next;
+      });
+      return;
+    }
+
+    const next = [...digits];
+    for (let i = 0; i < clean.length && index + i < CODE_LENGTH; i += 1) {
+      next[index + i] = clean[i];
+    }
+    setDigits(next);
+
+    const last = Math.min(index + clean.length - 1, CODE_LENGTH - 1);
+    focusInput(clean.length === 1 ? Math.min(index + 1, CODE_LENGTH - 1) : last);
+  }
+
+  function handleChange(index: number, value: string) {
+    setDigitsFrom(index, value);
+  }
+
+  function handlePaste(index: number, event: ClipboardEvent) {
+    const text = event.clipboardData.getData("text");
+    if (!text) return;
+    event.preventDefault();
+    setDigitsFrom(text.replace(/\D/g, "").length >= CODE_LENGTH ? 0 : index, text);
+  }
+
+  function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Backspace" && !digits[index] && index > 0) {
+      event.preventDefault();
+      setDigits((prev) => {
+        const next = [...prev];
+        next[index - 1] = "";
+        return next;
+      });
+      focusInput(index - 1);
+      return;
+    }
+
+    if (event.key === "ArrowLeft" && index > 0) {
+      event.preventDefault();
+      focusInput(index - 1);
+      return;
+    }
+
+    if (event.key === "ArrowRight" && index < CODE_LENGTH - 1) {
+      event.preventDefault();
+      focusInput(index + 1);
+    }
+  }
+
+  // Submit as soon as the fourth digit is in, like a one-time-code field.
+  useEffect(() => {
+    if (code.length !== CODE_LENGTH) {
+      submittedCode.current = null;
+      return;
+    }
+    if (pending) return;
+    if (submittedCode.current === code) return;
+
+    submittedCode.current = code;
+    form.current?.requestSubmit();
+  }, [code, pending]);
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
-      <div className="space-y-2">
-        <Label htmlFor="access-code" className="sr-only">
+    <form ref={form} action={formAction} className="flex flex-col gap-4">
+      <input type="hidden" name="accessCode" value={code} />
+
+      <fieldset className="space-y-2">
+        <legend className="sr-only">4-digit code</legend>
+        <Label htmlFor="access-code-0" className="sr-only">
           4-digit code
         </Label>
-        <Input
-          id="access-code"
-          name="accessCode"
-          value={code}
-          onChange={(event) =>
-            setCode(event.target.value.replace(/\D/g, "").slice(0, 4))
-          }
-          inputMode="numeric"
-          pattern="[0-9]{4}"
-          maxLength={4}
-          autoComplete="one-time-code"
-          autoFocus
-          placeholder="0000"
-          aria-invalid={state.error ? true : undefined}
-          aria-describedby="access-code-hint"
-          className="h-14 bg-white text-center font-mono text-3xl font-bold tracking-[0.35em] text-pine-soft placeholder:text-pine-soft/20"
-        />
+        <div className="flex justify-center gap-2 sm:gap-3">
+          {digits.map((digit, index) => (
+            <Input
+              key={index}
+              id={`access-code-${index}`}
+              ref={(element) => {
+                inputs.current[index] = element;
+              }}
+              value={digit}
+              onChange={(event) => handleChange(index, event.target.value)}
+              onPaste={(event) => handlePaste(index, event)}
+              onKeyDown={(event) => handleKeyDown(index, event)}
+              onFocus={(event) => event.target.select()}
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={1}
+              autoComplete={index === 0 ? "one-time-code" : "off"}
+              autoFocus={index === 0}
+              placeholder="0"
+              aria-label={`Digit ${index + 1} of 4`}
+              aria-invalid={state.error ? true : undefined}
+              aria-describedby="access-code-hint"
+              className="h-16 w-12 bg-white p-0 text-center font-mono text-3xl font-bold text-pine-soft placeholder:text-pine-soft/20 sm:w-14"
+            />
+          ))}
+        </div>
         <p id="access-code-hint" className="text-center text-xs font-medium text-pine-soft/60">
           4-digit code. Leading zeros count.
         </p>
-      </div>
+      </fieldset>
 
       {state.error ? (
         <Alert variant="destructive">
@@ -54,7 +150,7 @@ export function ParticipantLoginForm() {
       <Button
         type="submit"
         size="lg"
-        disabled={pending || code.length !== 4}
+        disabled={pending || code.length !== CODE_LENGTH}
         className="h-11 w-full"
       >
         {pending ? "Checking..." : "Continue"}

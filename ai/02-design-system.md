@@ -56,10 +56,21 @@ Hard shadows are exposed as `--shadow-neo` (4px), `--shadow-neo-lg` (6px) and
 ## Decorations (keep light, respect performance)
 - Fixed `FestiveBackground` layer with low-opacity SVG trees, gifts, stars,
   candy canes and sparkles around the viewport margins; hidden on small screens.
+  Each icon has a soft colored glow and a staggered float/sway/twinkle
+  animation; the large background shapes drift slowly. All of it is CSS
+  transforms and disabled under `prefers-reduced-motion`.
 - Gentle CSS snowfall (42 deterministic flakes), disabled when
   `prefers-reduced-motion` is set.
 - Animated garland lights strip under the sticky header.
-- Confetti burst on reveal.
+- Reveal sequence (`RevealCard` + `RevealCelebration`): full-screen gold flash
+  and confetti burst, card springs in, the mystery "?" medallion flips 3D to
+  the photo, gold stars pop and twinkle around it, then name/department/chip
+  stagger in. **Show again** replays the sequence; reduced motion gets a plain
+  fade. The celebration only plays on a fresh reveal, not on page load for
+  someone who already revealed.
+- Login code entry uses four OTP-style digit boxes with auto-advance,
+  paste-to-fill, arrow/backspace navigation and auto-submit at the fourth
+  digit.
 - Mystery card design: red gift-wrap look with gold ribbon + a "?" or snowflake.
   The current texture prints a small "SECRET SANTA" wordmark instead of the
   company logo — a known deviation from `ai/03-carousel-spec.md`.

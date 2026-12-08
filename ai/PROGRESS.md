@@ -504,3 +504,21 @@ production URL exists yet.
 - Dry runs verified against the live rehearsal DB (default, `--all --force`,
   `--title`, `--help`); the full-wipe dry run listed 1 stored photo correctly.
 - `node --check` passes; lint/tsc/tests/build run below.
+
+### UI polish pass — animated background, OTP code entry, reveal sequence (2026-12-08)
+
+- `FestiveBackground` icons now have soft colored glows and staggered
+  float/sway/twinkle animations; the ambient shapes drift. New keyframes in
+  `app/globals.css` (`festive-float`, `festive-sway`, `festive-twinkle`,
+  `festive-drift`); all CSS-only and disabled under reduced motion.
+- Participant login now uses four OTP-style boxes: auto-advance, paste to fill,
+  arrow/backspace navigation and auto-submit when the fourth digit lands. The
+  submitted `accessCode` is still a single hidden field, so the server action is
+  unchanged.
+- Reveal got a celebration sequence: full-screen gold flash + confetti burst
+  (`RevealCelebration`, `Confetti` now supports `fall` and `burst`), a spring
+  card entrance, a 3D flip from the "?" medallion to the photo, twinkling gold
+  stars, staggered text, and replay via **Show again**. Reduced motion gets a
+  plain fade; the celebration only plays on a fresh reveal, not on page load.
+
+**Checks:** lint clean, `tsc` pass, 16/16 tests, production build pass.

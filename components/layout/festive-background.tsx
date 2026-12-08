@@ -1,17 +1,133 @@
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
-const items = [
-  { kind: "tree", className: "left-[3%] top-[12%] hidden md:block", size: 54, rotate: -8 },
-  { kind: "gift", className: "right-[4%] top-[14%] hidden md:block", size: 46, rotate: 10 },
-  { kind: "star", className: "left-[6%] bottom-[18%] hidden lg:block", size: 42, rotate: -12 },
-  { kind: "candy", className: "right-[6%] bottom-[16%] hidden lg:block", size: 44, rotate: 12 },
-  { kind: "spark", className: "left-[14%] top-[22%] hidden xl:block", size: 28, rotate: 0 },
-  { kind: "spark", className: "right-[14%] top-[28%] hidden xl:block", size: 24, rotate: 0 },
-  { kind: "star", className: "right-[10%] top-[58%] hidden lg:block", size: 30, rotate: 15 },
-  { kind: "gift", className: "left-[10%] top-[62%] hidden lg:block", size: 34, rotate: -10 },
-] as const;
+type Kind = "tree" | "gift" | "star" | "candy" | "spark";
+type Motion = "float" | "sway" | "twinkle";
 
-function Icon({ kind, size }: { kind: (typeof items)[number]["kind"]; size: number }) {
+type Item = {
+  kind: Kind;
+  className: string;
+  size: number;
+  rotate: number;
+  motion: Motion;
+  duration: number;
+  delay: number;
+  drift?: number;
+  glow: string;
+};
+
+const motionClasses: Record<Motion, string> = {
+  float:
+    "animate-[festive-float_var(--duration)_ease-in-out_var(--delay)_infinite]",
+  sway: "animate-[festive-sway_var(--duration)_ease-in-out_var(--delay)_infinite]",
+  twinkle:
+    "animate-[festive-twinkle_var(--duration)_ease-in-out_var(--delay)_infinite]",
+};
+
+const items: Item[] = [
+  {
+    kind: "tree",
+    className: "left-[3%] top-[12%] hidden md:block",
+    size: 56,
+    rotate: -8,
+    motion: "float",
+    duration: 10,
+    delay: -2,
+    drift: 14,
+    glow: "rgba(47, 138, 99, 0.35)",
+  },
+  {
+    kind: "gift",
+    className: "right-[4%] top-[14%] hidden md:block",
+    size: 48,
+    rotate: 10,
+    motion: "float",
+    duration: 8,
+    delay: -5,
+    drift: 10,
+    glow: "rgba(216, 58, 58, 0.32)",
+  },
+  {
+    kind: "star",
+    className: "left-[6%] bottom-[18%] hidden lg:block",
+    size: 42,
+    rotate: -12,
+    motion: "twinkle",
+    duration: 4.5,
+    delay: -1,
+    glow: "rgba(242, 193, 78, 0.45)",
+  },
+  {
+    kind: "candy",
+    className: "right-[6%] bottom-[16%] hidden lg:block",
+    size: 46,
+    rotate: 12,
+    motion: "sway",
+    duration: 7,
+    delay: -3,
+    glow: "rgba(255, 247, 230, 0.3)",
+  },
+  {
+    kind: "spark",
+    className: "left-[14%] top-[22%] hidden xl:block",
+    size: 30,
+    rotate: 0,
+    motion: "twinkle",
+    duration: 3.6,
+    delay: -2.4,
+    glow: "rgba(242, 193, 78, 0.5)",
+  },
+  {
+    kind: "spark",
+    className: "right-[14%] top-[28%] hidden xl:block",
+    size: 26,
+    rotate: 0,
+    motion: "twinkle",
+    duration: 5,
+    delay: -0.6,
+    glow: "rgba(242, 193, 78, 0.5)",
+  },
+  {
+    kind: "star",
+    className: "right-[10%] top-[58%] hidden lg:block",
+    size: 32,
+    rotate: 15,
+    motion: "twinkle",
+    duration: 5.5,
+    delay: -3.2,
+    glow: "rgba(242, 193, 78, 0.4)",
+  },
+  {
+    kind: "gift",
+    className: "left-[10%] top-[62%] hidden lg:block",
+    size: 36,
+    rotate: -10,
+    motion: "sway",
+    duration: 9,
+    delay: -4,
+    glow: "rgba(216, 58, 58, 0.3)",
+  },
+];
+
+const blobs = [
+  {
+    className: "-left-10 -top-10 size-40 rounded-full bg-gold/10",
+    duration: 22,
+    delay: -4,
+  },
+  {
+    className: "-right-8 top-1/3 size-28 rotate-12 rounded-2xl bg-santa-red/10",
+    duration: 26,
+    delay: -12,
+  },
+  {
+    className: "bottom-10 left-1/4 size-20 rounded-full bg-[#3da57c]/10",
+    duration: 18,
+    delay: -8,
+  },
+];
+
+function Icon({ kind, size }: { kind: Kind; size: number }) {
   const common = {
     width: size,
     height: size,
@@ -73,19 +189,46 @@ export function FestiveBackground({ className }: { className?: string }) {
       aria-hidden="true"
       className={cn("pointer-events-none fixed inset-0 z-0 overflow-hidden", className)}
     >
-      <div className="absolute -left-10 -top-10 size-40 rounded-full border-2 border-ink/10 bg-gold/10" />
-      <div className="absolute -right-8 top-1/3 size-28 rotate-12 rounded-2xl border-2 border-ink/10 bg-santa-red/10" />
-      <div className="absolute bottom-10 left-1/4 size-20 rounded-full border-2 border-ink/10 bg-[#3da57c]/10" />
+      {blobs.map((blob, index) => (
+        <div
+          key={index}
+          className={cn(
+            "absolute border-2 border-ink/10 motion-reduce:animate-none",
+            "animate-[festive-drift_var(--duration)_ease-in-out_var(--delay)_infinite]",
+            blob.className,
+          )}
+          style={
+            {
+              "--duration": `${blob.duration}s`,
+              "--delay": `${blob.delay}s`,
+            } as CSSProperties
+          }
+        />
+      ))}
       {items.map((item, i) => (
         <div
           key={i}
-          className={cn(
-            "absolute opacity-70 drop-shadow-[3px_3px_0px_rgba(16,38,31,0.25)]",
-            item.className,
-          )}
+          className={cn("absolute opacity-80", item.className)}
           style={{ transform: `rotate(${item.rotate}deg)` }}
         >
-          <div className="rounded-xl border-2 border-ink/15 bg-cream/10 p-2 backdrop-blur-[1px]">
+          <div
+            className={cn(
+              "relative drop-shadow-[3px_3px_0px_rgba(16,38,31,0.35)] motion-reduce:animate-none",
+              motionClasses[item.motion],
+            )}
+            style={
+              {
+                "--duration": `${item.duration}s`,
+                "--delay": `${item.delay}s`,
+                "--drift": `${item.drift ?? 8}px`,
+              } as CSSProperties
+            }
+          >
+            <span
+              aria-hidden="true"
+              className="absolute left-1/2 top-1/2 -z-10 size-[150%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-xl"
+              style={{ backgroundColor: item.glow }}
+            />
             <Icon kind={item.kind} size={item.size} />
           </div>
         </div>

@@ -8,6 +8,7 @@ import { MysteryCarousel } from "@/components/carousel/MysteryCarousel";
 import type { MysteryCarouselHandle } from "@/components/carousel/types";
 import { Reveal } from "@/components/motion/reveal";
 import { RevealCard } from "@/components/reveal/reveal-card";
+import { RevealCelebration } from "@/components/reveal/reveal-celebration";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -73,37 +74,40 @@ export function PickExperience({
 
   if (view.status === "revealed") {
     return (
-      <Reveal className="w-full max-w-xl">
-        <Card className="w-full bg-cream text-pine-soft">
-          <CardHeader className="items-center gap-2 px-5 pt-5 pb-0 text-center sm:px-6">
-            <p className="text-[11px] font-black tracking-[0.16em] text-pine-soft/60">
-              {eventTitle}
-            </p>
-            <CardTitle className="text-3xl leading-tight sm:text-4xl">
-              Your pick, {participantName}
-            </CardTitle>
-          </CardHeader>
+      <>
+        {replayToken > 0 ? <RevealCelebration replayKey={replayToken} /> : null}
+        <Reveal className="w-full max-w-xl">
+          <Card className="w-full bg-cream text-pine-soft">
+            <CardHeader className="items-center gap-2 px-5 pt-5 pb-0 text-center sm:px-6">
+              <p className="text-[11px] font-black tracking-[0.16em] text-pine-soft/60">
+                {eventTitle}
+              </p>
+              <CardTitle className="text-3xl leading-tight sm:text-4xl">
+                Your pick, {participantName}
+              </CardTitle>
+            </CardHeader>
 
-          <CardContent className="flex flex-col items-center gap-4 px-5 pt-4 pb-5 sm:px-6">
-            <RevealCard
-              pick={view.pick}
-              replayToken={replayToken}
-              onReplay={() => setReplayToken((token) => token + 1)}
-            />
-            <form action={logoutParticipantAction}>
-              <Button
-                type="submit"
-                variant="ghost"
-                size="sm"
-                className="gap-2 text-pine-soft/65 hover:text-pine-soft"
-              >
-                <LogOut className="size-4" aria-hidden="true" />
-                Sign out
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </Reveal>
+            <CardContent className="flex flex-col items-center gap-4 px-5 pt-4 pb-5 sm:px-6">
+              <RevealCard
+                pick={view.pick}
+                replayToken={replayToken}
+                onReplay={() => setReplayToken((token) => token + 1)}
+              />
+              <form action={logoutParticipantAction}>
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  size="sm"
+                  className="gap-2 text-pine-soft/65 hover:text-pine-soft"
+                >
+                  <LogOut className="size-4" aria-hidden="true" />
+                  Sign out
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </Reveal>
+      </>
     );
   }
 

@@ -193,6 +193,76 @@
     }
 }
 
+@keyframes confetti-burst {
+    0% {
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(0.5);
+        opacity: 0;
+    }
+    8% {
+        opacity: 1;
+    }
+    100% {
+        transform: translate3d(var(--tx, 0), var(--ty, 0), 0) rotate(var(--rotate, 360deg)) scale(1);
+        opacity: 0;
+    }
+}
+
+@keyframes reveal-flash {
+    0% {
+        opacity: 0;
+        transform: scale(0.55);
+    }
+    30% {
+        opacity: 0.5;
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.5);
+    }
+}
+
+@keyframes festive-float {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    50% {
+        transform: translate3d(0, calc(var(--drift, 8px) * -1), 0) rotate(1.5deg);
+    }
+}
+
+@keyframes festive-sway {
+    0%,
+    100% {
+        transform: rotate(-3deg);
+    }
+    50% {
+        transform: rotate(3deg);
+    }
+}
+
+@keyframes festive-twinkle {
+    0%,
+    100% {
+        opacity: 0.6;
+        transform: scale(0.94);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes festive-drift {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(10px, -16px, 0) scale(1.06);
+    }
+}
+
 @layer utilities {
     .neo-surface {
         border: 2px solid var(--ink);
