@@ -32,7 +32,7 @@ function canUseWebGl() {
     const canvas = document.createElement("canvas");
     return Boolean(
       window.WebGLRenderingContext &&
-        (canvas.getContext("webgl2") || canvas.getContext("webgl")),
+      (canvas.getContext("webgl2") || canvas.getContext("webgl")),
     );
   } catch {
     return false;
@@ -45,7 +45,7 @@ function CarouselLoading() {
       {[0, 1, 2, 3].map((index) => (
         <div
           key={index}
-          className="h-28 w-20 animate-pulse rounded-xl bg-gradient-to-br from-pine-soft/70 to-pine-deep/70 sm:h-36 sm:w-28"
+          className="h-28 w-20 animate-pulse rounded-xl bg-linear-to-br from-pine-soft/70 to-pine-deep/70 sm:h-36 sm:w-28"
           style={{ animationDelay: `${index * 120}ms` }}
         />
       ))}
@@ -107,7 +107,10 @@ export const MysteryCarousel = forwardRef<
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setActive(Boolean(entry?.isIntersecting) && document.visibilityState === "visible");
+        setActive(
+          Boolean(entry?.isIntersecting) &&
+            document.visibilityState === "visible",
+        );
       },
       { threshold: 0.05 },
     );
@@ -122,7 +125,9 @@ export const MysteryCarousel = forwardRef<
   const spinAndLand = useCallback(
     async (targetIndex?: number) => {
       if (mode === "fallback") {
-        return fallbackRef.current?.spinAndLand(targetIndex) ?? targetIndex ?? 0;
+        return (
+          fallbackRef.current?.spinAndLand(targetIndex) ?? targetIndex ?? 0
+        );
       }
 
       const controller = controllerRef.current;
@@ -180,7 +185,8 @@ export const MysteryCarousel = forwardRef<
       ref={containerRef}
       className={cn(
         "relative h-full w-full touch-pan-y select-none overflow-hidden",
-        mode === "webgl" && (disabled ? "cursor-default" : "cursor-grab active:cursor-grabbing"),
+        mode === "webgl" &&
+          (disabled ? "cursor-default" : "cursor-grab active:cursor-grabbing"),
         className,
       )}
       onPointerDown={handlePointerDown}
@@ -216,7 +222,7 @@ export const MysteryCarousel = forwardRef<
         />
       ) : null}
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-pine-deep/70 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-pine-deep/70 to-transparent" />
     </div>
   );
 });

@@ -480,3 +480,27 @@ production URL exists yet.
   were made to their design beyond the build fixes above.
 - Live DB is still in rehearsal state: draw is `drawn`, 8 participants include
   6 demo rows, 1 reveal. Reset and clean before the real event.
+
+### Production database cleaner — 2026-12-08
+
+**Added `scripts/clean-db.mjs` (`npm run db:clean`)**
+- Dry run by default; nothing is written without `--apply`.
+- Default plan: reset the draw (delete assignments, set `open`, clear
+  `drawn_at`) and delete participants whose name starts with `Demo `.
+- `--all --force`: full wipe of every participant; photos are listed from the
+  private `participant-photos` bucket and removed through the Storage API.
+- `--title "…"`: also set `app_settings.event_title` (handy for production).
+- Uses the env file Node was started with, so production can be targeted with
+  `node --env-file=.env.production.local scripts/clean-db.mjs --apply`.
+- `.env*` is git-ignored except `.env.example`, so production secrets stay out
+  of git.
+
+**Docs**
+- README: cleaner rows in the scripts table and a “Prepare the production
+  database first” section under deployment.
+- `ai/01-architecture.md`: scripts list now includes `clean-db`.
+
+**Checks**
+- Dry runs verified against the live rehearsal DB (default, `--all --force`,
+  `--title`, `--help`); the full-wipe dry run listed 1 stored photo correctly.
+- `node --check` passes; lint/tsc/tests/build run below.

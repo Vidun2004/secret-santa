@@ -177,6 +177,18 @@ the service role key, and RLS is enabled with no public policies.
 | `npm run test:db` | Migration + constraint check (writes and removes one temp row) |
 | `npm run seed:demo` | Add demo participants (codes 9001-9006) to a dev database |
 | `npm run seed:demo -- --cleanup` | Remove the demo participants again |
+| `npm run db:clean` | Dry run: show what the database cleaner would reset or delete |
+| `npm run db:clean -- --apply` | Reset the draw and delete `Demo *` participants |
+| `npm run db:clean -- --apply --all --force` | Delete every participant and photo (full wipe) |
+| `npm run db:clean -- --apply --title "Name"` | Clean and set the event title in one pass |
+
+`db:clean` reads `.env.local` by default. To target production, keep the real
+secrets in a separate ignored file and run it directly:
+
+```bash
+node --env-file=.env.production.local scripts/clean-db.mjs            # dry run
+node --env-file=.env.production.local scripts/clean-db.mjs --apply    # clean
+```
 
 ## Testing
 
@@ -219,6 +231,30 @@ BASE_URL=https://your-preview.vercel.app npm run test:smoke
 smoke test treats that as expected.
 
 ## Deploying to Vercel
+
+### Prepare the production database first
+
+1. Create or pick the production Supabase project and run migrations `0001`–`0004`
+   in the SQL editor.
+2. Create the admin user in **Authentication → Users** and add its email to
+   `ADMIN_EMAILS`.
+3. Put that project's URL and keys in `.env.production.local` (ignored by git),
+   then dry-run the cleaner and apply it:
+
+   ```bash
+   node --env-file=.env.production.local scripts/clean-db.mjs
+   node --env-file=.env.production.local scripts/clean-db.mjs \
+     --apply --all --force --title "Sterling Santa 2026"
+   ```
+
+   `--all --force` wipes every participant (and their photos) and reopens the
+   draw. Use `--apply` alone to remove only `Demo *` rows. Skip `--all --force`
+   if the database is already empty.
+
+`npm run test:db` can be pointed at production too, but it writes and removes a
+temporary participant — only run it while the draw is open.
+
+### Deploy
 
 1. Push the repo to GitHub and import it in Vercel. The framework preset is
    detected automatically (Next.js).

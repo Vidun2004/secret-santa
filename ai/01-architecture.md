@@ -134,5 +134,5 @@ lib/
   storage/       participant photo upload/signed URLs
   supabase/      admin, server, browser clients
 supabase/migrations/*.sql      0001–0004
-scripts/                        smoke-test, db-test, seed-demo
+scripts/                        smoke-test, db-test, seed-demo, clean-db
 ```
