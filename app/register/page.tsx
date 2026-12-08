@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getRegistrationStatus } from "@/lib/db/registration";
-import { getEventTitle } from "@/lib/db/settings";
 
 export const metadata: Metadata = {
   title: "Register",
@@ -34,10 +33,7 @@ async function RegistrationCard() {
   // Reads the draw status at request time (Cache Components has no
   // `export const dynamic`).
   await connection();
-  const [status, eventTitle] = await Promise.all([
-    getRegistrationStatus(),
-    getEventTitle(),
-  ]);
+  const [status] = await Promise.all([getRegistrationStatus()]);
 
   if (status === "drawn") {
     return (
@@ -53,7 +49,12 @@ async function RegistrationCard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex justify-center px-6 pt-5 pb-6 sm:px-7">
-            <Link href="/" className="text-sm font-bold text-pine-soft underline decoration-2 underline-offset-4">Back home</Link>
+            <Link
+              href="/"
+              className="text-sm font-bold text-pine-soft underline decoration-2 underline-offset-4"
+            >
+              Back home
+            </Link>
           </CardContent>
         </Card>
       </Reveal>
@@ -64,9 +65,6 @@ async function RegistrationCard() {
     <Reveal className="w-full max-w-lg">
       <Card className="w-full bg-cream text-pine-soft">
         <CardHeader className="items-center gap-2 px-6 pt-6 pb-0 text-center sm:px-7">
-          <p className="inline-flex rounded-md border-2 border-ink bg-gold/30 px-3 py-1 text-[11px] font-black tracking-[0.16em] text-pine-soft shadow-[2px_2px_0px_0px_var(--ink)]">
-            {eventTitle}
-          </p>
           <CardTitle className="text-4xl leading-[0.95] sm:text-5xl">
             Join the <span className="text-santa-red">Secret Santa</span>
           </CardTitle>
