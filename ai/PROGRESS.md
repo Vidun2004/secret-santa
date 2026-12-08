@@ -15,31 +15,33 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
 | 7     | Christmas polish and branding          | CONFIRMED   | 2026-12-07        |
 | 8     | Hardening and deploy                   | READY FOR USER TEST |            | 
 
-## Current state (2026-12-07)
+## Current state (2026-12-08)
 
 - **Where we are:** all code for phases 0–8 is written and passing checks.
   Phases 0–7 are `CONFIRMED`. Phase 8 stays `READY FOR USER TEST` because
-  deployment is on hold; no later phase work starts until you confirm it.
-- **Phase 8 deployment:** not done. Vercel setup is documented in `README.md`,
-  and a local production build was smoke-tested, but no live production URL
-  exists yet. `NEXT_PUBLIC_SITE_URL` is still `http://localhost:3000`.
-- **Branding is now provided:** `NEXT_PUBLIC_COMPANY_NAME="Sterling Steels"` in
-  `.env.local`, and a real `public/logo.png` was added by the user. The logo
-  renders in the site header on every page and on the closed-registration
-  card. The user removed the inline logos from the home login card, admin
-  login and open registration card; those screens now lead with headings.
-  `lib/config.ts` still falls back to "Our Company" for fresh checkouts.
-- **Live database at last check:** 8 active participants — the 2 pre-existing
-  rows plus 6 demo rows (codes 9001–9006) — `draw_status = drawn` with 8
-  assignments after the manual rehearsal. Reset the draw before running
-  `npm run seed:demo -- --cleanup`.
-- **Local agent tooling:** `.agents/` and `skills-lock.json` are untracked and
-  are not part of the app.
+  deployment is on hold; no production URL exists yet.
+- **UI iteration in progress:** after the phase work the user redesigned the
+  app with a festive neo-brutalist theme and is still iterating
+  (“more to do”). Latest pass (`33cc529`): Bricolage Grotesque + DM Sans fonts,
+  fixed `FestiveBackground` decorations, compact sticky header/footer,
+  event-title pills, restyled home/register/pick/reveal/admin login screens, and
+  `themeColor` moved to `#0a2a21`. See `ai/02-design-system.md`.
+- **Branding:** `NEXT_PUBLIC_COMPANY_NAME="Sterling Steels"` in `.env.local`,
+  real `public/logo.png` in the header; `lib/config.ts` falls back to
+  "Our Company". Event title is **"Sterling Santa"** in the live database and is
+  editable at `/admin/settings`.
+- **Live database at 2026-12-08:** 8 active participants — the 2 pre-existing
+  rows plus 6 demo rows (codes 9001–9006); `draw_status = drawn` with 8
+  assignments and 1 reveal. This is rehearsal data. To start the real event:
+  `/admin/draw` → **Reset draw** (type `RESET`), then remove the demo people
+  (`npm run seed:demo -- --cleanup`) or delete them in `/admin/participants`.
+- **Agent tooling:** `.agents/` (UI/UX and unslop skills) and `skills-lock.json`
+  are committed for local agent use. They are not app runtime code, and ESLint
+  ignores `.agents/**`.
 - **Known deviations from the spec docs:** the mystery-card texture prints a
   "SECRET SANTA" wordmark rather than the company logo in the corner
-  (`ai/03-carousel-spec.md`), and the viewport `themeColor` in
-  `app/layout.tsx` is still the original `#06160f` rather than the new
-  pine-deep token `#0a2a21`. Neither affects the reveal flow.
+  (`ai/03-carousel-spec.md`). This does not affect the reveal flow. The earlier
+  `themeColor` deviation is now fixed.
 
 ## Notes / change log
 (The agent appends here after each phase: files changed, migrations, env vars, known issues.)
@@ -363,9 +365,11 @@ None.
 - Service-role key: 0 occurrences in `.next/static`.
 
 **Notes**
-- `.agents/` and `skills-lock.json` are local agent-skill tooling and are left
-  untracked.
-- Phases 4–8 remain `READY FOR USER TEST`; no phase is confirmed yet.
+- `.agents/` and `skills-lock.json` are local agent-skill tooling and were left
+  untracked during this pass. (The user has since committed them — see Current
+  state.)
+- Phases 4–8 were still `READY FOR USER TEST` at this point; phases 4–7 were
+  confirmed later.
 
 ### Docs audit — 2026-12-07
 
@@ -426,3 +430,51 @@ flow and Christmas polish as passed, and chose to mark phases 4–7 confirmed.
 No code changed after the confirmation. Phase 8 remains `READY FOR USER TEST`:
 its security/docs items are complete, but deployment is on hold and no
 production URL exists yet.
+
+### Docs sync after user UI changes — 2026-12-08
+
+**User changes reviewed**
+- `78e4a4a` — festive neo-brutalist redesign across every screen: ink borders,
+  hard offset shadows, cream surfaces, red/gold accents, `Reveal` motion
+  wrapper, restyled shadcn primitives.
+- `33cc529` — further UI pass (“more to do”): Bricolage Grotesque headings +
+  DM Sans body via `next/font`, fixed `components/layout/festive-background.tsx`
+  SVG decorations, compact sticky header/footer, event-title pills, simplified
+  home/register/pick/reveal/admin-login cards, and viewport `themeColor` moved
+  from `#06160f` to `#0a2a21`.
+- `.agents/skills/*` (ui-ux-pro-max, unslop) and `skills-lock.json` added for
+  local agent use.
+
+**Fixes made while reviewing**
+- `components/register/register-form.tsx` had a duplicated `CopyButton` import,
+  which broke `tsc` and the production build; removed the duplicate.
+- `app/register/page.tsx` imported `companyName` but never used it; removed the
+  import.
+- `eslint.config.mjs` now ignores `.agents/**` so third-party skill scripts do
+  not add lint noise.
+
+**Docs updated**
+- `ai/02-design-system.md` rewritten for the current design (fonts, themeColor,
+  festive background, neo-brutalist details, header/footer, wordmark deviation).
+- `ai/01-architecture.md`: current structure tree, admin pairing visibility,
+  forced-pair draw algorithm and the 60-second signed photo URLs.
+- `ai/00-overview.md`: live event title and design direction.
+- `README.md`: project status, “moving to another machine / starting fresh”
+  guide, updated stack, agent-tooling note.
+- `ai/PROGRESS.md`: refreshed Current state (live DB, committed tooling, fixed
+  themeColor; only the carousel wordmark deviation remains).
+
+**Checks**
+- `npm run lint`: pass (0 warnings after the fixes).
+- `npx tsc --noEmit`: pass.
+- `npm test`: 16 tests pass.
+- `npm run build`: pass (14 routes).
+- Production smoke (`next start -p 3101`): all 11 checks pass; dev routes 404.
+- `npm run test:db`: pass (migration 0004 columns/constraints).
+
+**Still open**
+- Phase 8 deployment (no production URL yet; `NEXT_PUBLIC_SITE_URL` is local).
+- The user’s UI iteration (“more to do” in `33cc529`); no functional changes
+  were made to their design beyond the build fixes above.
+- Live DB is still in rehearsal state: draw is `drawn`, 8 participants include
+  6 demo rows, 1 reveal. Reset and clean before the real event.

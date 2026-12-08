@@ -1,47 +1,69 @@
 # Design System: Christmas vibes
 
 ## Mood
-Warm, festive, cozy, not childish. Premium feel: deep backgrounds, soft glows, gold accents.
+Warm, festive and playful, but not childish. The current implementation is a
+**festive neo-brutalist** treatment: cream cards on a deep pine background,
+thick ink outlines, hard offset shadows and bold display type, with small
+Christmas decorations around the edges.
 
 ## Palette (CSS variables in `app/globals.css`; dark theme by default)
-- Background: deep pine `#0f3a2d` -> pine-deep `#0a2a21` gradient
+- Background: pine `#0f3a2d` -> pine-deep `#0a2a21`; the body uses a
+  `#114235 -> #0a2a21` gradient with a faint gold/snow dot pattern.
 - Primary: Christmas red `#d83a3a`
 - Accent: gold `#f2c14e` (also the focus-ring colour)
 - Surface/cards: warm cream `#fff7e6` (text on cream: ink `#10261f`)
 - Ink/outline: `#10261f` — used for the heavy borders and offset shadows
 - Snow white: `#ffffff`
 - Error/success: destructive is tinted to `#d83a3a`; success uses pine/green tones
-- `app/layout.tsx` still declares viewport `themeColor: #06160f` from the
-  original palette; update it if you want the browser chrome to match exactly.
+- Viewport `themeColor` is `#0a2a21`, matching pine-deep.
 
-The current look is a **festive neo-brutalist** treatment introduced in the UI
-polish pass: 2px ink borders, hard 3–8px offset shadows, bold display type,
-small tag/badge pills and a striped candy-cane header on the reveal card.
-Buttons, cards, inputs and dialogs are restyled shadcn primitives.
+Hard shadows are exposed as `--shadow-neo` (4px), `--shadow-neo-lg` (6px) and
+`--shadow-neo-sm` (2px), all in ink `#10261f`.
 
 ## Typography
-- Headings: a festive but readable serif or display font via `next/font`
-  (e.g. "Playfair Display" or "Mountains of Christmas" for the main title only).
-- Body/UI: a clean sans (Inter or Geist).
+- Headings and display copy: **Bricolage Grotesque** via `next/font`
+  (`--font-heading-font`, exposed as `--font-heading`).
+- Body/UI: **DM Sans** via `next/font` (`--font-body`, exposed as `--font-sans`).
+- Small labels use uppercase, heavy weight and wide tracking; body copy stays
+  compact and readable.
+
+## Neo-brutalist details
+- Cards and dialogs: cream/white surfaces, 2px ink border, 4–6px hard shadow,
+  slightly rounded corners.
+- Buttons: red primary, white/gold secondary, visible ink border and offset
+  shadow; they shift on hover/press.
+- Pills and tags: gold or cream with ink border, used for the event title and
+  status badges.
+- The reveal card has a red/cream candy-stripe strip across the top, a large
+  circular photo or initials avatar, and a playful spring entrance.
+- Admin screens reuse the same primitives but keep tables and dense controls
+  quieter.
 
 ## Branding
 - Company name from `NEXT_PUBLIC_COMPANY_NAME` (currently "Sterling Steels"),
   logo from `public/logo.png` (real file now present).
-- Header on every page: logo + "{Company} Secret Santa" (+ event title from settings).
-  The inline logos were removed from the home, admin login and open
+- Header on every page: logo + "{Company} Secret Santa" + the saved event title
+  in a gold pill. The header is compact (not full-height) and sticky.
+- Footer: "{Company}" on the left and the event title in gold on the right.
+- The inline logos were removed from the home, admin login and open
   registration cards; those cards lead with headings. The header logo remains.
-- Footer: small "Made with love by {Company}".
+- Event title is stored in `app_settings.event_title` and editable at
+  `/admin/settings`.
 
 ## Decorations (keep light, respect performance)
-- Gentle falling snow (canvas or CSS), disabled when `prefers-reduced-motion`.
-- Optional garland/lights strip at the top, subtle twinkle.
-- Mystery card design: red gift-wrap look with gold ribbon + a "?" or snowflake,
-  company logo small at the corner.
+- Fixed `FestiveBackground` layer with low-opacity SVG trees, gifts, stars,
+  candy canes and sparkles around the viewport margins; hidden on small screens.
+- Gentle CSS snowfall (42 deterministic flakes), disabled when
+  `prefers-reduced-motion` is set.
+- Animated garland lights strip under the sticky header.
 - Confetti burst on reveal.
+- Mystery card design: red gift-wrap look with gold ribbon + a "?" or snowflake.
+  The current texture prints a small "SECRET SANTA" wordmark instead of the
+  company logo — a known deviation from `ai/03-carousel-spec.md`.
 
 ## UX rules
 - Mobile first (most people will open this on their phone).
 - Big tap targets, clear primary button ("Pick my Secret Santa").
-- Friendly microcopy: "Shh... keep it secret".
+- Friendly microcopy: "Keep it a surprise." / "Find your Secret Santa".
 - Accessible: sufficient contrast, focus rings, reduced-motion fallback
   (a simple fade-flip instead of 3D/spin; the pick still works).

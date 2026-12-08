@@ -3,7 +3,6 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { CopyButton } from "@/components/admin/copy-button";
-import { CopyButton } from "@/components/admin/copy-button";
 import { registerParticipant, type RegisterState } from "@/lib/actions/register";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";

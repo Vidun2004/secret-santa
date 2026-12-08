@@ -15,10 +15,21 @@ revealed their gift. Participants only ever see their own person.
 > all data behind server-only Supabase keys, but a determined guesser is still
 > possible. Use it for your team, not for sensitive accounts.
 
+## Project status (2026-12-08)
+
+- Phases 0–7 are confirmed; phase 8 (hardening + deploy) is code-complete and
+  waiting on a real deployment.
+- The UI is in an active iteration: the festive neo-brutalist redesign is in
+  place and the user has more polish planned. See `ai/PROGRESS.md` for the live
+  database state and the latest changes.
+- Nothing is deployed yet. `NEXT_PUBLIC_SITE_URL` is still local until you
+  deploy; the Vercel steps are below.
+
 ## Stack
 
 - Next.js 16 (App Router, TypeScript, strict, Cache Components)
 - Tailwind CSS 4 + shadcn/ui + framer-motion
+- Bricolage Grotesque (headings) + DM Sans (body) via `next/font`
 - Supabase (Postgres, private Storage bucket, Auth for the admin)
 - Three.js via `@react-three/fiber` for the carousel
 
@@ -52,6 +63,29 @@ Generate a session secret with:
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
+
+### Moving to another machine / starting fresh
+
+Git contains the full app, docs, migrations and scripts. It does **not** contain
+`.env.local`, `node_modules`, uploaded photos or the Supabase database — those
+live outside the repo.
+
+On the other computer:
+
+1. Install Node 20.9+ and clone or pull the repo.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env.local` and fill in the values. To keep the same
+   event data, reuse the same Supabase project URL and keys. For a clean event,
+   create a new Supabase project, run all four migrations, and create the admin
+   user (see **Supabase setup**).
+4. Run `npm run dev`, then check `npm test` and `npm run test:smoke`.
+5. For a clean rehearsal: on `/admin/draw` use **Reset draw** (type `RESET`),
+   remove the demo rows with `npm run seed:demo -- --cleanup`, and remove any
+   remaining test participants on `/admin/participants`. Add real people through
+   `/register`.
+
+Never commit `.env.local`; move secrets through a password manager or re-enter
+them on the new machine.
 
 ### Branding
 
@@ -247,4 +281,12 @@ Supabase storage domain, add it to the CSP in `next.config.ts`.
 ## Project documentation
 
 Product and engineering docs live in `ai/`. Start with `ai/README.md`; progress
-is tracked in `ai/PROGRESS.md`.
+is tracked in `ai/PROGRESS.md`. The current visual direction is documented in
+`ai/02-design-system.md`.
+
+### Agent tooling
+
+`.agents/` (`ui-ux-pro-max`, `unslop`) and `skills-lock.json` are committed local
+agent skills used while building and polishing the UI. They are not part of the
+app runtime, are not imported by app code, and ESLint ignores `.agents/**`. You
+can delete them without affecting the app.

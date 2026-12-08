@@ -13,7 +13,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { companyName } from "@/lib/config";
 import { getRegistrationStatus } from "@/lib/db/registration";
 import { getEventTitle } from "@/lib/db/settings";
 

@@ -111,20 +111,28 @@ appears once as giver and once as receiver, and forced edges are preserved.
 /dev/carousel          (dev only, phase 5) standalone carousel test page
 ```
 
-## Suggested structure
+## Current structure (abridged)
 ```
-app/page.tsx                    participant login (phase 3)
-app/register/page.tsx           public self-registration
-app/pick/page.tsx
-app/admin/login/page.tsx
-app/admin/(protected)/...
-components/ui/*        (shadcn)
-components/carousel/*  (phase 5)
-components/theme/*     (snow, garland, etc.)
-lib/supabase/{admin,server,browser}.ts
-lib/auth/{participant-session,admin}.ts
-lib/onboarding/access-code.ts
-lib/actions/{register,admin-participants}.ts
-lib/draw/{generate,generate.test}.ts
-supabase/migrations/*.sql
+app/
+  layout.tsx, page.tsx (code-only login), error.tsx, not-found.tsx, icon.svg
+  register/                    public self-registration
+  pick/                        carousel + reveal (session required)
+  admin/login/                 admin sign-in
+  admin/(protected)/           dashboard, participants, draw, pairings, settings
+  api/dev/health/              dev-only row counts (404 in production)
+  dev/carousel/                dev-only carousel playground (404 in production)
+components/
+  admin/  auth/  carousel/  layout/  motion/  register/  reveal/  theme/  ui/
+lib/
+  actions/       register, participant-login, pick, admin-draw,
+                 admin-participants, admin-settings
+  auth/          participant token/session, admin allowlist + session
+  db/            participants, registration, draw, pick, settings, admin, health
+  draw/          generate.ts + generate.test.ts
+  onboarding/    access-code.ts + test
+  security/      in-memory login rate limiting
+  storage/       participant photo upload/signed URLs
+  supabase/      admin, server, browser clients
+supabase/migrations/*.sql      0001–0004
+scripts/                        smoke-test, db-test, seed-demo
 ```
