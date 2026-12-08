@@ -42,11 +42,14 @@ Hard shadows are exposed as `--shadow-neo` (4px), `--shadow-neo-lg` (6px) and
 ## Branding
 - Company name from `NEXT_PUBLIC_COMPANY_NAME` (currently "Sterling Steels"),
   logo from `public/logo.png` (real file now present).
-- Header on every page: logo + "{Company} Secret Santa" + the saved event title
-  in a gold pill. The header is compact (not full-height) and sticky.
-- Footer: "{Company}" on the left and the event title in gold on the right.
+- Header on every page: logo + "{Company} Secret Santa". The header is compact
+  (not full-height) and sticky; the event title is no longer repeated in the
+  header.
+- Footer: "Made with ❤️ by Vidun Hettiarachchi" on the left and the event title
+  in gold on the right.
 - The inline logos were removed from the home, admin login and open
-  registration cards; those cards lead with headings. The header logo remains.
+  registration cards; those cards lead with headings. The home and register
+  cards also dropped the event-title pill — the title appears in the footer.
 - Event title is stored in `app_settings.event_title` and editable at
   `/admin/settings`.
 

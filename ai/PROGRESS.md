@@ -22,10 +22,12 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
   deployment is on hold; no production URL exists yet.
 - **UI iteration in progress:** after the phase work the user redesigned the
   app with a festive neo-brutalist theme and is still iterating
-  (“more to do”). Latest pass (`33cc529`): Bricolage Grotesque + DM Sans fonts,
-  fixed `FestiveBackground` decorations, compact sticky header/footer,
-  event-title pills, restyled home/register/pick/reveal/admin login screens, and
-  `themeColor` moved to `#0a2a21`. See `ai/02-design-system.md`.
+  (“more to do”). Latest passes (`33cc529`, `fbc4cb5`): Bricolage Grotesque +
+  DM Sans fonts, fixed `FestiveBackground` decorations, compact sticky
+  header/footer, restyled home/register/pick/reveal/admin login screens, and
+  `themeColor` moved to `#0a2a21`. Follow-up: standalone header logo, event-title
+  pills removed from the header/home/register, footer credit added. See
+  `ai/02-design-system.md`.
 - **Branding:** `NEXT_PUBLIC_COMPANY_NAME="Sterling Steels"` in `.env.local`,
   real `public/logo.png` in the header; `lib/config.ts` falls back to
   "Our Company". Event title is **"Sterling Santa"** in the live database and is
