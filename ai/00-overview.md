@@ -36,6 +36,7 @@ shareable link.
 - **Registration** = shareable link `/register`; participant enters a unique name and
   must consent to spend up to **LKR 3000** (consent + timestamp stored). On success
   they receive a **unique 4-digit numeric access code** (recoverable by the admin).
+  Registration can also auto-close at an admin-configured deadline (`/admin/settings`).
 - **Participant login** = unique 4-digit code only. The registered-names list is never
   shown, so nobody can see who has joined.
 - Names are unique and can only be changed by the admin after registration.

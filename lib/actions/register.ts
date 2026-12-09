@@ -25,6 +25,22 @@ const registerSchema = z.object({
 
 const MAX_CODE_ATTEMPTS = 25;
 
+function isClosedByDeadline(registrationClosesAt: string | null): boolean {
+  if (!registrationClosesAt) return false;
+  const closesAt = new Date(registrationClosesAt);
+  if (Number.isNaN(closesAt.getTime())) return false;
+  return closesAt.getTime() <= Date.now();
+}
+
+function formatDeadline(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "the closing time";
+  return date.toLocaleString("en-LK", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
 export async function registerParticipant(
   _previousState: RegisterState,
   formData: FormData,
@@ -47,17 +63,36 @@ export async function registerParticipant(
 
   const { data: settings, error: settingsError } = await supabase
     .from("app_settings")
-    .select("draw_status")
+    .select("draw_status, registration_closes_at")
     .eq("id", 1)
     .single();
 
+  let drawStatus = settings?.draw_status;
+  let registrationClosesAt = settings?.registration_closes_at ?? null;
+
   if (settingsError) {
-    return { error: "Registration is unavailable right now. Please try again." };
+    // Backward-compatible fallback if migration 0005 hasn't been run yet.
+    const fallback = await supabase
+      .from("app_settings")
+      .select("draw_status")
+      .eq("id", 1)
+      .single();
+    if (fallback.error) {
+      return { error: "Registration is unavailable right now. Please try again." };
+    }
+    drawStatus = fallback.data.draw_status;
+    registrationClosesAt = null;
   }
 
-  if (settings?.draw_status === "drawn") {
+  if (drawStatus === "drawn") {
     return {
       error: "Registration is closed because the draw has already started.",
+    };
+  }
+
+  if (isClosedByDeadline(registrationClosesAt)) {
+    return {
+      error: `Registration closed on ${formatDeadline(registrationClosesAt!)}.`,
     };
   }
 

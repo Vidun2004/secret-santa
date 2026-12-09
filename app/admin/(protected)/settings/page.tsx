@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Palette } from "lucide-react";
+import { CalendarClock, Palette } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { AdminPageSkeleton } from "@/components/admin/admin-page-skeleton";
+import { RegistrationDeadlineForm } from "@/components/admin/registration-deadline-form";
 import { SettingsForm } from "@/components/admin/settings-form";
 import {
   Card,
@@ -12,7 +13,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { companyName } from "@/lib/config";
-import { getStoredEventTitle } from "@/lib/db/settings";
+import { getStoredEventSettings } from "@/lib/db/settings";
+import { toDateTimeLocalValue } from "@/lib/utils/datetime";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -27,7 +29,7 @@ export default function AdminSettingsPage() {
 }
 
 async function SettingsContent() {
-  const eventTitle = await getStoredEventTitle();
+  const { eventTitle, registrationClosesAt } = await getStoredEventSettings();
 
   return (
     <div className="flex flex-col gap-5">
@@ -55,6 +57,29 @@ async function SettingsContent() {
           </CardHeader>
           <CardContent>
             <SettingsForm initialTitle={eventTitle} />
+          </CardContent>
+        </Card>
+      </Reveal>
+
+      <Reveal delay={0.1}>
+        <Card className="bg-cream text-pine-soft">
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <div className="flex size-8 items-center justify-center rounded-md border-2 border-ink bg-gold text-pine-soft shadow-[2px_2px_0px_0px_var(--ink)]">
+                <CalendarClock className="size-4" aria-hidden="true" />
+              </div>
+              <CardTitle className="text-xl">Registration deadline</CardTitle>
+            </div>
+            <CardDescription className="font-medium text-pine-soft/70">
+              Automatically close registration at a specific time.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <RegistrationDeadlineForm
+              initialValue={
+                registrationClosesAt ? toDateTimeLocalValue(registrationClosesAt) : ""
+              }
+            />
           </CardContent>
         </Card>
       </Reveal>

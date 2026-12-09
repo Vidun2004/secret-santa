@@ -13,7 +13,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getRegistrationStatus } from "@/lib/db/registration";
+import { getRegistrationState } from "@/lib/db/registration";
+import { formatLocalDateTime } from "@/lib/utils/datetime";
 
 export const metadata: Metadata = {
   title: "Register",
@@ -33,16 +34,23 @@ async function RegistrationCard() {
   // Reads the draw status at request time (Cache Components has no
   // `export const dynamic`).
   await connection();
-  const [status] = await Promise.all([getRegistrationStatus()]);
+  const { status, registrationClosesAt } = await getRegistrationState();
 
-  if (status === "drawn") {
+  if (status === "drawn" || status === "closed") {
+    const message =
+      status === "drawn"
+        ? "The draw has already started."
+        : registrationClosesAt
+          ? `Registration closed on ${formatLocalDateTime(registrationClosesAt)}.`
+          : "Registration is closed.";
+
     return (
       <Reveal className="w-full max-w-md">
         <Card className="w-full bg-cream text-pine-soft">
           <CardHeader className="items-center gap-3 px-6 pt-6 pb-0 text-center sm:px-7">
             <CardTitle className="text-3xl">Registration is closed</CardTitle>
             <CardDescription className="max-w-xs text-sm font-medium text-pine-soft/70">
-              The draw has already started.
+              {message}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex justify-center px-6 pt-5 pb-6 sm:px-7">
@@ -68,6 +76,11 @@ async function RegistrationCard() {
           <CardDescription className="text-sm font-medium text-pine-soft/70">
             Add your name and get your 4-digit code.
           </CardDescription>
+          {registrationClosesAt ? (
+            <p className="text-xs font-semibold text-pine-soft/60">
+              Registration closes {formatLocalDateTime(registrationClosesAt)}.
+            </p>
+          ) : null}
         </CardHeader>
 
         <CardContent className="flex flex-col gap-4 px-6 pt-5 pb-6 sm:px-7">

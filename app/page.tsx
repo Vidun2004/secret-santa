@@ -15,7 +15,8 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getParticipantSession } from "@/lib/auth/participant-session";
-import { getRegistrationStatus } from "@/lib/db/registration";
+import { getRegistrationState } from "@/lib/db/registration";
+import { formatLocalDateTime } from "@/lib/utils/datetime";
 import { cn } from "@/lib/utils";
 
 export default function Home() {
@@ -34,7 +35,7 @@ async function HomeCard() {
 
   // Cache Components: read the draw status at request time.
   await connection();
-  const status = await getRegistrationStatus();
+  const { status, registrationClosesAt } = await getRegistrationState();
   const canRegister = status === "open";
 
   return (
@@ -49,6 +50,16 @@ async function HomeCard() {
               ? "Add your name and get your 4-digit code. The reveal opens when the draw starts."
               : "Enter your 4-digit code."}
           </CardDescription>
+          {canRegister && registrationClosesAt ? (
+            <p className="text-xs font-semibold text-pine-soft/60">
+              Registration closes {formatLocalDateTime(registrationClosesAt)}.
+            </p>
+          ) : null}
+          {status === "closed" && registrationClosesAt ? (
+            <p className="text-xs font-semibold text-pine-soft/60">
+              Registration closed {formatLocalDateTime(registrationClosesAt)}.
+            </p>
+          ) : null}
         </CardHeader>
 
         <CardContent className="flex flex-col gap-4 px-6 pt-5 pb-6 sm:px-7">

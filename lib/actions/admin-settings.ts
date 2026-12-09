@@ -45,3 +45,41 @@ export async function updateEventTitle(
 
   return { success: "Event title updated." };
 }
+
+export async function updateRegistrationDeadline(
+  _previousState: SettingsActionState,
+  formData: FormData,
+): Promise<SettingsActionState> {
+  await requireAdmin();
+
+  const raw = String(formData.get("registrationClosesAt") ?? "").trim();
+  let value: string | null = null;
+
+  if (raw) {
+    const parsed = new Date(raw);
+    if (Number.isNaN(parsed.getTime())) {
+      return { error: "Please enter a valid closing date and time." };
+    }
+    value = parsed.toISOString();
+  }
+
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from("app_settings")
+    .update({ registration_closes_at: value })
+    .eq("id", 1);
+
+  if (error) {
+    return { error: "Could not save the registration deadline." };
+  }
+
+  revalidatePath("/", "layout");
+  revalidatePath("/register");
+  revalidatePath("/admin/settings");
+
+  return {
+    success: value
+      ? "Registration closing time updated."
+      : "Registration closing time cleared.",
+  };
+}

@@ -96,8 +96,8 @@ them on the new machine.
   the site header on every page (and on the closed-registration card); the
   login and open-registration cards intentionally use text headings instead.
   If the file is missing a gold gift icon is used instead.
-- The event title is stored in `app_settings.event_title` and can be changed at
-  `/admin/settings` without a deploy.
+- The event title and optional registration closing time are stored in
+  `app_settings` and can be changed at `/admin/settings` without a deploy.
 
 ## Supabase setup
 
@@ -126,6 +126,7 @@ the service role key, and RLS is enabled with no public policies.
    | 2 | `supabase/migrations/0002_storage.sql` | Private `participant-photos` bucket (2 MB, jpeg/png/webp) |
    | 3 | `supabase/migrations/0003_draw_function.sql` | `start_draw()` / `reset_draw()` RPCs, service role only |
    | 4 | `supabase/migrations/0004_onboarding.sql` | Self-registration: 4-digit access codes + consent fields |
+   | 5 | `supabase/migrations/0005_registration_deadline.sql` | Optional registration closing deadline (`registration_closes_at`) |
 
    If you use the Supabase CLI instead, the same files work as regular
    migrations (`supabase db push`).
@@ -147,7 +148,8 @@ the service role key, and RLS is enabled with no public policies.
 1. **Share registration.** Send colleagues `/register`. They enter their name
    and confirm the LKR 3000 budget. Each person gets a unique 4-digit code on
    screen. Departments and photos are added later by the admin in
-   `/admin/participants`.
+   `/admin/participants`. You can optionally set a registration closing time in
+   `/admin/settings`; registration also closes automatically when the draw starts.
 2. **Recover codes.** `/admin/participants` shows every participant and their
    code. Use the copy button if someone loses theirs.
 3. **Optional: force pairings.** On `/admin/draw`, pick a giver and receiver and
