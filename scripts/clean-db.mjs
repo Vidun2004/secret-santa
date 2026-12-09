@@ -2,11 +2,12 @@
  * Secret Santa database cleaner.
  *
  * Safety-first: dry run by default, and every destructive action needs an
- * explicit flag. It talks to Supabase with the service role key via the REST
- * and Storage APIs, using whatever env file Node was started with.
+ * explicit confirmation. It talks to Supabase with the service role key via the
+ * REST and Storage APIs, using whatever env file Node was started with.
  *
  * Typical use:
- *   npm run db:clean                              # dry run (shows the plan)
+ *   npm run db:clean                              # interactive menu
+ *   npm run db:clean -- --dry-run                 # non-interactive dry run
  *   npm run db:clean -- --apply                   # reset draw + remove Demo * rows
  *   npm run db:clean -- --apply --all --force     # full wipe (every participant)
  *   npm run db:clean -- --apply --title "Sterling Santa 2026"
@@ -16,16 +17,18 @@
  *   node --env-file=.env.production.local scripts/clean-db.mjs --apply
  *
  * Options:
+ *   --interactive  Force the interactive menu (also the default with no flags).
+ *   --dry-run      Non-interactive preview. Without it, --apply is required to write.
  *   --apply        Actually write changes. Without it nothing is changed.
  *   --all          Target every participant instead of only names "Demo *".
  *                  Requires --force. The draw is always reset.
- *   --force        Confirm the full wipe.
+ *   --force        Confirm the full wipe (non-interactive mode).
  *   --title TEXT   Set app_settings.event_title (e.g. the production title).
  *   --help         Show this help.
  */
 
-const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+import { createInterface } from "node:readline/promises";
+import { stdin as input, stdout as output } from "node:process";
 
 const BUCKET = "participant-photos";
 const PHOTO_PREFIX = "participants";
@@ -34,21 +37,74 @@ const DEMO_PREFIX = "demo ";
 const args = process.argv.slice(2);
 const has = (flag) => args.includes(flag);
 
-if (has("--help") || has("-h")) {
+function printHelp() {
   console.log(
     [
       "Secret Santa database cleaner",
       "",
-      "  npm run db:clean                              dry run",
+      "Interactive menu (no flags):",
+      "  npm run db:clean",
+      "",
+      "Non-interactive:",
+      "  npm run db:clean -- --dry-run                 preview only",
       "  npm run db:clean -- --apply                   reset draw + delete Demo * rows",
       "  npm run db:clean -- --apply --all --force     delete every participant",
-      '  npm run db:clean -- --apply --title "Name"    also set the event title',
+      '  npm run db:clean -- --apply --title "Name"    clean and set the event title',
       "",
-      "Options: --apply  --all  --force  --title TEXT  --help",
+      "Options: --interactive  --dry-run  --apply  --all  --force  --title TEXT  --help",
     ].join("\n"),
   );
+}
+
+if (has("--help") || has("-h")) {
+  printHelp();
   process.exit(0);
 }
+
+function parseTitleArg() {
+  const index = args.findIndex(
+    (arg) => arg === "--title" || arg.startsWith("--title="),
+  );
+  if (index === -1) return null;
+
+  const arg = args[index];
+  const value =
+    arg === "--title"
+      ? args[index + 1]?.trim()
+      : arg.split("=").slice(1).join("=").trim();
+
+  if (!value) {
+    console.error(
+      '--title needs a value, for example --title "Sterling Santa 2026".',
+    );
+    process.exit(1);
+  }
+
+  return value;
+}
+
+const options = {
+  apply: has("--apply"),
+  all: has("--all"),
+  force: has("--force"),
+  dryRun: has("--dry-run"),
+  interactive: has("--interactive") || has("-i"),
+  newTitle: parseTitleArg(),
+};
+
+const wantsInteractive =
+  options.interactive ||
+  (!options.apply && !options.all && !options.force && !options.dryRun && !options.newTitle);
+
+if (!wantsInteractive && options.all && !options.force) {
+  console.error(
+    "Refusing a full wipe without --force. Use --apply --all --force if you really mean it.",
+  );
+  process.exit(1);
+}
+
+const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 
 if (
   !rawUrl ||
@@ -69,43 +125,16 @@ const baseHeaders = {
   "Content-Type": "application/json",
 };
 
-const apply = has("--apply");
-const all = has("--all");
-const force = has("--force");
-
-const titleIndex = args.findIndex(
-  (arg) => arg === "--title" || arg.startsWith("--title="),
-);
-let newTitle = null;
-
-if (titleIndex !== -1) {
-  const arg = args[titleIndex];
-  newTitle =
-    arg === "--title" ? args[titleIndex + 1]?.trim() : arg.split("=").slice(1).join("=").trim();
-
-  if (!newTitle) {
-    console.error("--title needs a value, for example --title \"Sterling Santa 2026\".");
-    process.exit(1);
-  }
-}
-
-if (all && !force) {
-  console.error(
-    "Refusing a full wipe without --force. Use --apply --all --force if you really mean it.",
-  );
-  process.exit(1);
-}
-
-async function request(path, options = {}) {
+async function request(path, requestOptions = {}) {
   const response = await fetch(`${supabaseUrl}${path}`, {
-    ...options,
-    headers: { ...baseHeaders, ...(options.headers ?? {}) },
+    ...requestOptions,
+    headers: { ...baseHeaders, ...(requestOptions.headers ?? {}) },
   });
 
   if (!response.ok) {
     const body = await response.text();
     throw new Error(
-      `${options.method ?? "GET"} ${path} → ${response.status}: ${body}`,
+      `${requestOptions.method ?? "GET"} ${path} → ${response.status}: ${body}`,
     );
   }
 
@@ -217,17 +246,16 @@ async function deleteParticipants(rows) {
   return deleted?.length ?? rows.length;
 }
 
-function describeMode() {
+function describeMode({ apply, all }) {
   if (!apply) return "DRY RUN (no changes)";
   if (all) return "FULL WIPE (--all --force)";
   return "CLEAN (Demo rows + draw reset)";
 }
 
-async function main() {
-  console.log("Secret Santa database cleaner\n");
-  console.log(`Target: ${supabaseUrl}`);
-  console.log(`Mode:   ${describeMode()}\n`);
-
+/**
+ * Read the database once and build the plan without writing anything.
+ */
+async function inspect({ all, newTitle }) {
   const [settings, participants, assignmentCount] = await Promise.all([
     getSettings(),
     getParticipants(),
@@ -245,20 +273,6 @@ async function main() {
   );
   const targetRows = all ? participants : demoRows;
 
-  console.log(
-    `Draw:         ${settings.draw_status} (${assignmentCount} assignment(s))`,
-  );
-  console.log(
-    `Participants: ${participants.length} total, ${demoRows.length} Demo row(s)`,
-  );
-  console.log(`To delete:    ${targetRows.length} participant(s)`);
-
-  if (targetRows.length > 0) {
-    for (const row of targetRows) {
-      console.log(`  - ${row.name}`);
-    }
-  }
-
   const referencedPhotos = targetRows
     .map((row) => row.photo_path)
     .filter(Boolean);
@@ -266,8 +280,6 @@ async function main() {
   // A full wipe leaves no participants, so clear every object in the bucket
   // rather than only the paths we still know about.
   const photosToRemove = all ? await listPhotoPaths() : referencedPhotos;
-
-  console.log(`Photos:       ${photosToRemove.length} to remove`);
 
   const actions = [];
 
@@ -289,22 +301,50 @@ async function main() {
     actions.push(`set event title to "${newTitle}"`);
   }
 
-  if (actions.length === 0) {
-    console.log("\nNothing to clean. The database already looks production-ready.");
-    return;
+  return {
+    settings,
+    participants,
+    assignmentCount,
+    demoRows,
+    targetRows,
+    photosToRemove,
+    actions,
+  };
+}
+
+function printReport(state) {
+  const {
+    settings,
+    participants,
+    assignmentCount,
+    demoRows,
+    targetRows,
+    photosToRemove,
+    actions,
+  } = state;
+
+  console.log(
+    `Draw:         ${settings.draw_status} (${assignmentCount} assignment(s))`,
+  );
+  console.log(
+    `Participants: ${participants.length} total, ${demoRows.length} Demo row(s)`,
+  );
+  console.log(`To delete:    ${targetRows.length} participant(s)`);
+
+  for (const row of targetRows) {
+    console.log(`  - ${row.name}`);
   }
 
-  console.log("\nPlan:");
-  for (const action of actions) console.log(`  - ${action}`);
+  console.log(`Photos:       ${photosToRemove.length} to remove`);
 
-  if (!apply) {
-    console.log(
-      "\nNo changes made. Re-run with --apply to perform the plan above.",
-    );
-    return;
+  if (actions.length > 0) {
+    console.log("\nPlan:");
+    for (const action of actions) console.log(`  - ${action}`);
   }
+}
 
-  console.log("\nApplying...");
+async function applyPlan(state, { newTitle }) {
+  const { assignmentCount, settings, targetRows, photosToRemove } = state;
 
   if (assignmentCount > 0 || settings.draw_status !== "open") {
     await resetDraw(assignmentCount);
@@ -330,12 +370,12 @@ async function main() {
     });
     console.log(`  event title set to "${newTitle}"`);
   }
+}
 
-  const [afterSettings, afterParticipants, afterAssignments] = await Promise.all([
-    getSettings(),
-    getParticipants(),
-    getAssignmentCount(),
-  ]);
+async function printFinal() {
+  const [afterSettings, afterParticipants, afterAssignments] = await Promise.all(
+    [getSettings(), getParticipants(), getAssignmentCount()],
+  );
 
   console.log("\nDone.");
   console.log(
@@ -348,10 +388,234 @@ async function main() {
   );
 }
 
-main().catch((error) => {
-  console.error(
-    "\nUnexpected error:",
-    error instanceof Error ? error.message : error,
-  );
-  process.exitCode = 1;
-});
+async function runClean({
+  apply,
+  all,
+  newTitle,
+  header = true,
+  previewHint,
+}) {
+  if (header) {
+    console.log("Secret Santa database cleaner\n");
+    console.log(`Target: ${supabaseUrl}`);
+    console.log(`Mode:   ${describeMode({ apply, all })}\n`);
+  }
+
+  const state = await inspect({ all, newTitle });
+  printReport(state);
+
+  if (state.actions.length === 0) {
+    console.log("\nNothing to clean. The database already looks production-ready.");
+    return;
+  }
+
+  if (!apply) {
+    console.log(
+      previewHint ??
+        "\nNo changes made. Re-run with --apply to perform the plan above.",
+    );
+    return;
+  }
+
+  console.log("\nApplying...");
+  await applyPlan(state, { newTitle });
+  await printFinal();
+}
+
+async function setTitleOnly(newTitle) {
+  const settings = await getSettings();
+  if (!settings) {
+    throw new Error(
+      "No app_settings row found. Run the migrations for this Supabase project first.",
+    );
+  }
+
+  if (settings.event_title === newTitle) {
+    console.log("\nEvent title is already set to that value.");
+    return;
+  }
+
+  await request("/rest/v1/app_settings?id=eq.1", {
+    method: "PATCH",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify({ event_title: newTitle }),
+  });
+  console.log(`\n  event title set to "${newTitle}"`);
+}
+
+async function printStatus() {
+  try {
+    const [settings, participants, assignmentCount] = await Promise.all([
+      getSettings(),
+      getParticipants(),
+      getAssignmentCount(),
+    ]);
+
+    if (!settings) {
+      console.log("  (no app_settings row found — run the migrations first)");
+      return;
+    }
+
+    const demoCount = participants.filter((row) =>
+      row.name.toLowerCase().startsWith(DEMO_PREFIX),
+    ).length;
+
+    console.log(
+      `  Draw: ${settings.draw_status} (${assignmentCount} assignment(s)) · ` +
+        `${participants.length} participant(s), ${demoCount} Demo`,
+    );
+  } catch (error) {
+    console.log(
+      `  (could not read the database: ${
+        error instanceof Error ? error.message : error
+      })`,
+    );
+  }
+}
+
+/** Ask a question, returning null when stdin is closed (EOF / Ctrl+D). */
+async function ask(rl, question) {
+  try {
+    return await rl.question(question);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes("readline was closed")) return null;
+    throw error;
+  }
+}
+
+async function confirm(rl, question) {
+  const answer = (await ask(rl, question))?.trim().toLowerCase();
+  return answer === "y" || answer === "yes";
+}
+
+async function interactiveMain() {
+  console.log("\nSecret Santa database cleaner");
+  console.log(`Target: ${supabaseUrl}`);
+  await printStatus();
+
+  const rl = createInterface({ input, output });
+
+  try {
+    for (;;) {
+      console.log("\nWhat do you want to do?");
+      console.log("  1) Preview cleanup (dry run, no changes)");
+      console.log("  2) Clean demo data (reset draw + delete Demo * participants)");
+      console.log("  3) Full wipe (delete EVERY participant)");
+      console.log("  4) Set event title only");
+      console.log("  5) Exit");
+
+      const answer = await ask(rl, "Choose 1-5: ");
+      if (answer === null) {
+        console.log("\nInput closed.");
+        break;
+      }
+      const choice = answer.trim().toLowerCase();
+
+      if (choice === "5" || choice === "q" || choice === "quit" || choice === "exit") {
+        break;
+      }
+
+      try {
+        if (choice === "1") {
+          await runClean({
+            apply: false,
+            all: false,
+            newTitle: null,
+            header: false,
+            previewHint: "\nNo changes made (preview only).",
+          });
+        } else if (choice === "2") {
+          const ok = await confirm(
+            rl,
+            "\nReset the draw and delete only Demo * participants? (y/N) ",
+          );
+          if (!ok) {
+            console.log("Cancelled.");
+            continue;
+          }
+          await runClean({
+            apply: true,
+            all: false,
+            newTitle: null,
+            header: false,
+          });
+        } else if (choice === "3") {
+          const state = await inspect({ all: true, newTitle: null });
+          console.log("\nFULL WIPE (every participant)");
+          printReport(state);
+
+          if (state.actions.length === 0) {
+            console.log("\nNothing to wipe.");
+            continue;
+          }
+
+          const typed = (
+            await ask(
+              rl,
+              "\nType WIPE to permanently delete every participant and photo: ",
+            )
+          )?.trim();
+
+          if (typed !== "WIPE") {
+            console.log("Cancelled.");
+            continue;
+          }
+
+          console.log("\nApplying...");
+          await applyPlan(state, { newTitle: null });
+          await printFinal();
+        } else if (choice === "4") {
+          const title = (
+            await ask(rl, "\nNew event title (leave blank to cancel): ")
+          )?.trim();
+
+          if (!title) {
+            console.log("Cancelled.");
+            continue;
+          }
+
+          const ok = await confirm(rl, `Set event title to "${title}"? (y/N) `);
+          if (!ok) {
+            console.log("Cancelled.");
+            continue;
+          }
+
+          await setTitleOnly(title);
+        } else {
+          console.log("Please choose 1-5.");
+          continue;
+        }
+      } catch (error) {
+        console.error(
+          "\nError:",
+          error instanceof Error ? error.message : error,
+        );
+      }
+
+      await printStatus();
+    }
+  } finally {
+    rl.close();
+  }
+
+  console.log("\nBye.");
+}
+
+if (wantsInteractive) {
+  interactiveMain().catch((error) => {
+    console.error(
+      "\nUnexpected error:",
+      error instanceof Error ? error.message : error,
+    );
+    process.exitCode = 1;
+  });
+} else {
+  runClean(options).catch((error) => {
+    console.error(
+      "\nUnexpected error:",
+      error instanceof Error ? error.message : error,
+    );
+    process.exitCode = 1;
+  });
+}

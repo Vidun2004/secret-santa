@@ -522,3 +522,14 @@ production URL exists yet.
   plain fade; the celebration only plays on a fresh reveal, not on page load.
 
 **Checks:** lint clean, `tsc` pass, 16/16 tests, production build pass.
+
+### DB cleaner interactive mode (2026-12-09)
+
+- `npm run db:clean` with no flags now opens an interactive menu instead of
+  doing a dry run: preview, clean demo rows, full wipe, or set the event title.
+- The full wipe option requires typing `WIPE`; the demo cleanup asks for a
+  yes/no confirmation.
+- Flag mode is unchanged for scripted use (`--apply`, `--all --force`,
+  `--title`, `--help`) and `--dry-run` gives a non-interactive preview.
+  `--interactive` forces the menu.
+- README scripts table and production cleaner commands updated.

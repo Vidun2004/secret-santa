@@ -179,17 +179,21 @@ the service role key, and RLS is enabled with no public policies.
 | `npm run test:db` | Migration + constraint check (writes and removes one temp row) |
 | `npm run seed:demo` | Add demo participants (codes 9001-9006) to a dev database |
 | `npm run seed:demo -- --cleanup` | Remove the demo participants again |
-| `npm run db:clean` | Dry run: show what the database cleaner would reset or delete |
+| `npm run db:clean` | Interactive cleaner menu (preview, clean demo rows, full wipe, set title) |
+| `npm run db:clean -- --dry-run` | Non-interactive preview of the demo cleanup |
 | `npm run db:clean -- --apply` | Reset the draw and delete `Demo *` participants |
 | `npm run db:clean -- --apply --all --force` | Delete every participant and photo (full wipe) |
 | `npm run db:clean -- --apply --title "Name"` | Clean and set the event title in one pass |
 
-`db:clean` reads `.env.local` by default. To target production, keep the real
-secrets in a separate ignored file and run it directly:
+`db:clean` opens an interactive menu when run with no flags. The flag commands
+above still work for scripted use, and `--interactive` forces the menu. It reads
+`.env.local` by default. To target production, keep the real secrets in a
+separate ignored file and run it directly:
 
 ```bash
-node --env-file=.env.production.local scripts/clean-db.mjs            # dry run
-node --env-file=.env.production.local scripts/clean-db.mjs --apply    # clean
+node --env-file=.env.production.local scripts/clean-db.mjs             # menu
+node --env-file=.env.production.local scripts/clean-db.mjs --dry-run   # preview
+node --env-file=.env.production.local scripts/clean-db.mjs --apply     # clean
 ```
 
 ## Testing
@@ -244,7 +248,7 @@ smoke test treats that as expected.
    then dry-run the cleaner and apply it:
 
    ```bash
-   node --env-file=.env.production.local scripts/clean-db.mjs
+   node --env-file=.env.production.local scripts/clean-db.mjs --dry-run
    node --env-file=.env.production.local scripts/clean-db.mjs \
      --apply --all --force --title "Sterling Santa 2026"
    ```
