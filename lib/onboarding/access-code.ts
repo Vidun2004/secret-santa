@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 
 export const ACCESS_CODE_LENGTH = 4;
-export const GIFT_BUDGET_LKR = 3000;
+export const GIFT_BUDGET_LKR = 2000;
 
 /** Generates a random 4-digit numeric code, keeping leading zeros. */
 export function generateAccessCode(): string {

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Gift } from "lucide-react";
 import { ParticipantLoginForm } from "@/components/auth/participant-login-form";
 import { Reveal } from "@/components/motion/reveal";
@@ -14,6 +15,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getParticipantSession } from "@/lib/auth/participant-session";
+import { getRegistrationStatus } from "@/lib/db/registration";
 import { cn } from "@/lib/utils";
 
 export default function Home() {
@@ -30,6 +32,11 @@ async function HomeCard() {
   const session = await getParticipantSession();
   if (session) redirect("/pick");
 
+  // Cache Components: read the draw status at request time.
+  await connection();
+  const status = await getRegistrationStatus();
+  const canRegister = status === "open";
+
   return (
     <Reveal className="w-full max-w-lg">
       <Card className="relative w-full bg-cream text-pine-soft">
@@ -38,27 +45,50 @@ async function HomeCard() {
             Find your <span className="text-santa-red">Secret Santa</span>
           </CardTitle>
           <CardDescription className="text-sm font-medium text-pine-soft/70">
-            Enter your 4-digit code.
+            {canRegister
+              ? "Add your name and get your 4-digit code. The reveal opens when the draw starts."
+              : "Enter your 4-digit code."}
           </CardDescription>
         </CardHeader>
 
         <CardContent className="flex flex-col gap-4 px-6 pt-5 pb-6 sm:px-7">
-          <ParticipantLoginForm />
-          <div className="flex items-center justify-between gap-3 border-t-2 border-dashed border-ink/15 pt-4 text-sm">
-            <Link
-              href="/register"
-              className={cn(buttonVariants({ variant: "outline" }), "bg-white")}
-            >
-              <Gift className="size-4" aria-hidden="true" />
-              Register now
-            </Link>
-            <Link
-              href="/admin/login"
-              className="font-semibold text-pine-soft/55 underline decoration-2 underline-offset-4 transition-colors hover:text-pine-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
-            >
-              Admin
-            </Link>
-          </div>
+          {canRegister ? (
+            <div className="flex flex-col gap-3 pt-1">
+              <Link
+                href="/register"
+                className={cn(
+                  buttonVariants({ size: "lg" }),
+                  "h-12 w-full text-base",
+                )}
+              >
+                <Gift className="size-5" aria-hidden="true" />
+                Register now
+              </Link>
+              <p className="text-center text-xs font-medium text-pine-soft/55">
+                Takes less than a minute.
+              </p>
+              <div className="flex justify-center border-t-2 border-dashed border-ink/15 pt-4">
+                <Link
+                  href="/admin/login"
+                  className="text-sm font-semibold text-pine-soft/55 underline decoration-2 underline-offset-4 transition-colors hover:text-pine-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+                >
+                  Admin
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <>
+              <ParticipantLoginForm />
+              <div className="flex justify-end border-t-2 border-dashed border-ink/15 pt-4 text-sm">
+                <Link
+                  href="/admin/login"
+                  className="font-semibold text-pine-soft/55 underline decoration-2 underline-offset-4 transition-colors hover:text-pine-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+                >
+                  Admin
+                </Link>
+              </div>
+            </>
+          )}
         </CardContent>
       </Card>
     </Reveal>
@@ -69,13 +99,13 @@ function HomeCardSkeleton() {
   return (
     <div className="w-full max-w-lg rounded-xl border-2 border-ink bg-cream p-6 shadow-[6px_6px_0px_0px_var(--ink)]">
       <div className="flex flex-col items-center gap-3">
-        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-6 w-36" />
         <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-4 w-56" />
       </div>
       <div className="mt-6 flex flex-col gap-4">
-        <Skeleton className="h-14 w-full" />
-        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="mx-auto h-3 w-36" />
       </div>
     </div>
   );

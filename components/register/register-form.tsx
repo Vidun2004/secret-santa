@@ -62,7 +62,7 @@ export function RegisterForm() {
       <div className="flex items-start gap-3 rounded-lg border-2 border-ink bg-white px-3 py-3 shadow-[2px_2px_0px_0px_var(--ink)]">
         <Checkbox id="consent" name="consent" value="on" required className="mt-0.5" />
         <Label htmlFor="consent" className="cursor-pointer text-sm leading-5 font-medium text-pine-soft/85">
-          I agree to spend up to LKR 3000 for my gift.
+          I agree to spend up to LKR 2000 for my gift.
         </Label>
       </div>
 

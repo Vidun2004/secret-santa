@@ -73,7 +73,7 @@ async function RegistrationCard() {
         <CardContent className="flex flex-col gap-4 px-6 pt-5 pb-6 sm:px-7">
           <p className="inline-flex w-fit items-center gap-2 self-center rounded-md border-2 border-ink bg-gold/15 px-3 py-1.5 text-xs font-bold text-pine-soft shadow-[2px_2px_0px_0px_var(--ink)]">
             <Gift className="size-3.5 text-santa-red" aria-hidden="true" />
-            Gift budget: LKR 3,000
+            Gift budget: LKR 2,000
           </p>
 
           {status === "unavailable" ? (

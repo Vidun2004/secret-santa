@@ -15,6 +15,19 @@ import { cn } from "@/lib/utils";
 export function Logo({ className }: { className?: string }) {
   const hasLogo = existsSync(path.join(process.cwd(), "public", "logo.png"));
 
+  if (hasLogo) {
+    return (
+      <Image
+        src="/logo.png"
+        alt={`${companyName} logo`}
+        width={40}
+        height={40}
+        priority
+        className={cn("size-10 shrink-0 object-contain", className)}
+      />
+    );
+  }
+
   return (
     <span
       className={cn(
@@ -22,18 +35,7 @@ export function Logo({ className }: { className?: string }) {
         className,
       )}
     >
-      {hasLogo ? (
-        <Image
-          src="/logo.png"
-          alt={`${companyName} logo`}
-          width={40}
-          height={40}
-          priority
-          className="size-full object-contain"
-        />
-      ) : (
-        <Gift className="size-5" aria-hidden="true" />
-      )}
+      <Gift className="size-5" aria-hidden="true" />
     </span>
   );
 }
