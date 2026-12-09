@@ -134,6 +134,6 @@ lib/
   security/      in-memory login rate limiting
   storage/       participant photo upload/signed URLs
   supabase/      admin, server, browser clients
-supabase/migrations/*.sql      0001–0004
+supabase/migrations/*.sql      0001–0005
 scripts/                        smoke-test, db-test, seed-demo, clean-db
 ```

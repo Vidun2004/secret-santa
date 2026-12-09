@@ -15,15 +15,18 @@ revealed their gift. Participants only ever see their own person.
 > all data behind server-only Supabase keys, but a determined guesser is still
 > possible. Use it for your team, not for sensitive accounts.
 
-## Project status (2026-12-08)
+## Project status (2026-12-09)
 
-- Phases 0–7 are confirmed; phase 8 (hardening + deploy) is code-complete and
-  waiting on a real deployment.
-- The UI is in an active iteration: the festive neo-brutalist redesign is in
-  place and the user has more polish planned. See `ai/PROGRESS.md` for the live
-  database state and the latest changes.
-- Nothing is deployed yet. `NEXT_PUBLIC_SITE_URL` is still local until you
-  deploy; the Vercel steps are below.
+- **Development is complete.** Phases 0–7 are confirmed and phase 8
+  (hardening + deploy) is code-complete. See `ai/PROGRESS.md` for the full
+  history and the live database state.
+- The final UI includes the festive neo-brutalist theme, animated background,
+  playful micro-interactions, OTP-style code entry, reveal celebration, and an
+  optional registration closing deadline set in `/admin/settings`.
+- **Deployment is the only remaining step.** Nothing is deployed yet;
+  `NEXT_PUBLIC_SITE_URL` is unset locally. Follow the Vercel steps below and
+  run the database cleaner in interactive mode (`npm run db:clean`) before the
+  real event.
 
 ## Stack
 
@@ -76,7 +79,7 @@ On the other computer:
 2. Run `npm install`.
 3. Copy `.env.example` to `.env.local` and fill in the values. To keep the same
    event data, reuse the same Supabase project URL and keys. For a clean event,
-   create a new Supabase project, run all four migrations, and create the admin
+   create a new Supabase project, run all five migrations, and create the admin
    user (see **Supabase setup**).
 4. Run `npm run dev`, then check `npm test` and `npm run test:smoke`.
 5. For a clean rehearsal: on `/admin/draw` use **Reset draw** (type `RESET`),
@@ -240,15 +243,16 @@ smoke test treats that as expected.
 
 ### Prepare the production database first
 
-1. Create or pick the production Supabase project and run migrations `0001`–`0004`
+1. Create or pick the production Supabase project and run migrations `0001`–`0005`
    in the SQL editor.
 2. Create the admin user in **Authentication → Users** and add its email to
    `ADMIN_EMAILS`.
 3. Put that project's URL and keys in `.env.production.local` (ignored by git),
-   then dry-run the cleaner and apply it:
+   then run the cleaner — no flags opens the interactive menu:
 
    ```bash
-   node --env-file=.env.production.local scripts/clean-db.mjs --dry-run
+   node --env-file=.env.production.local scripts/clean-db.mjs             # menu
+   node --env-file=.env.production.local scripts/clean-db.mjs --dry-run   # preview
    node --env-file=.env.production.local scripts/clean-db.mjs \
      --apply --all --force --title "Sterling Santa 2026"
    ```

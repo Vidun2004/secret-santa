@@ -1,5 +1,9 @@
 # AI Instructions: Secret Santa
 
+> **Status:** the project is feature-complete as of 2026-12-09. Code for all
+> phases is done; phase 8 is waiting only on deployment and the user's
+> confirmation. See `ai/PROGRESS.md` for the current state.
+
 You are building **Secret Santa**, a small web app for a company. Participants
 join through a shareable `/register` link (name + LKR 3000 budget consent) and
 receive a unique 4-digit access code. Each participant logs in with that code
