@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { LogOut } from "lucide-react";
+import { LogOut, Sparkles } from "lucide-react";
 import { logoutParticipantAction } from "@/app/pick/actions";
 import { MysteryCarousel } from "@/components/carousel/MysteryCarousel";
 import type { MysteryCarouselHandle } from "@/components/carousel/types";
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/card";
 import { revealMyPick } from "@/lib/actions/pick";
 import type { PickView } from "@/lib/db/pick";
+import { cn } from "@/lib/utils";
 
 export function PickExperience({
   participantName,
@@ -199,8 +200,9 @@ export function PickExperience({
               size="lg"
               onClick={() => void reveal()}
               disabled={busy}
-              className="min-w-48"
+              className={cn("min-w-48", !busy && "motion-safe:animate-[soft-bounce_2.2s_ease-in-out_infinite]")}
             >
+              <Sparkles data-icon="inline-start" aria-hidden="true" className={cn(busy && "animate-spin motion-reduce:animate-none")} />
               {busy ? "Picking..." : "Pick my Secret Santa"}
             </Button>
           </div>

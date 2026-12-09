@@ -19,7 +19,7 @@ export function RegisterForm() {
 
   if (state.success) {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 pop-in motion-reduce:animate-none">
         <div className="space-y-1 text-center">
           <h2 className="font-heading text-3xl font-black text-pine-soft">
             You&apos;re in, {state.success.name}
@@ -27,9 +27,19 @@ export function RegisterForm() {
           <p className="text-sm font-medium text-pine-soft/70">Save your code to sign in later.</p>
         </div>
 
-        <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-ink bg-white px-5 py-6 shadow-[4px_4px_0px_0px_var(--ink)]">
+        <div className="stamp-in motion-reduce:animate-none flex flex-col items-center gap-3 rounded-xl border-2 border-ink bg-white px-5 py-6 shadow-[4px_4px_0px_0px_var(--ink)]">
           <p className="text-[11px] font-black tracking-[0.16em] text-pine-soft/65">YOUR CODE</p>
-          <p className="font-mono text-5xl font-black tabular-nums tracking-[0.24em] text-pine-soft">{state.success.code}</p>
+          <p className="flex gap-1 font-mono text-5xl font-black tabular-nums tracking-[0.18em] text-pine-soft">
+            {state.success.code.split("").map((digit, i) => (
+              <span
+                key={`${digit}-${i}`}
+                className="inline-block pop-in motion-reduce:animate-none"
+                style={{ animationDelay: `${120 + i * 70}ms` }}
+              >
+                {digit}
+              </span>
+            ))}
+          </p>
           <CopyButton value={state.success.code} label="Copy code" />
         </div>
 
@@ -67,13 +77,20 @@ export function RegisterForm() {
       </div>
 
       {state.error ? (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="shake-nope motion-reduce:animate-none">
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       ) : null}
 
       <Button type="submit" size="lg" disabled={pending} className="h-11 w-full">
-        {pending ? "Registering..." : "Register and get my code"}
+        {pending ? (
+          <span className="inline-flex items-center gap-2">
+            <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" aria-hidden="true" />
+            Registering...
+          </span>
+        ) : (
+          "Register and get my code"
+        )}
       </Button>
     </form>
   );

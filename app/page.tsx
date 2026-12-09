@@ -58,10 +58,10 @@ async function HomeCard() {
                 href="/register"
                 className={cn(
                   buttonVariants({ size: "lg" }),
-                  "h-12 w-full text-base",
+                  "group h-12 w-full text-base motion-safe:animate-[soft-bounce_2.4s_ease-in-out_infinite] hover:[animation-play-state:paused]",
                 )}
               >
-                <Gift className="size-5" aria-hidden="true" />
+                <Gift className="size-5 transition-transform duration-200 group-hover:rotate-12 group-hover:scale-110 motion-reduce:transition-none" aria-hidden="true" />
                 Register now
               </Link>
               <p className="text-center text-xs font-medium text-pine-soft/55">

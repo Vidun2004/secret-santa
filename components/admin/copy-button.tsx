@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Check, Copy, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type CopyButtonProps = {
   value: string | (() => string);
@@ -44,16 +45,18 @@ export function CopyButton({
       type="button"
       variant={variant}
       size={size}
-      className={className}
+      className={cn("transition-transform", status === "copied" && "scale-[1.02]", className)}
       onClick={copy}
     >
-      {status === "copied" ? (
-        <Check data-icon="inline-start" aria-hidden="true" />
-      ) : status === "failed" ? (
-        <TriangleAlert data-icon="inline-start" aria-hidden="true" />
-      ) : (
-        <Copy data-icon="inline-start" aria-hidden="true" />
-      )}
+      <span className={cn("inline-flex", status === "copied" && "pop-in motion-reduce:animate-none")}>
+        {status === "copied" ? (
+          <Check data-icon="inline-start" aria-hidden="true" className="text-green-700" />
+        ) : status === "failed" ? (
+          <TriangleAlert data-icon="inline-start" aria-hidden="true" />
+        ) : (
+          <Copy data-icon="inline-start" aria-hidden="true" />
+        )}
+      </span>
       {status === "copied" ? copiedLabel : status === "failed" ? "Copy failed" : label}
     </Button>
   );

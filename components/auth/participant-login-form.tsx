@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
 const CODE_LENGTH = 4;
 const EMPTY_DIGITS = Array.from({ length: CODE_LENGTH }, () => "");
@@ -110,30 +111,35 @@ export function ParticipantLoginForm() {
         <Label htmlFor="access-code-0" className="sr-only">
           4-digit code
         </Label>
-        <div className="flex justify-center gap-2 sm:gap-3">
+        <div className={cn("flex justify-center gap-2 sm:gap-3", state.error && "shake-nope motion-reduce:animate-none")}>
           {digits.map((digit, index) => (
-            <Input
-              key={index}
-              id={`access-code-${index}`}
-              ref={(element) => {
-                inputs.current[index] = element;
-              }}
-              value={digit}
-              onChange={(event) => handleChange(index, event.target.value)}
-              onPaste={(event) => handlePaste(index, event)}
-              onKeyDown={(event) => handleKeyDown(index, event)}
-              onFocus={(event) => event.target.select()}
-              inputMode="numeric"
-              pattern="[0-9]*"
-              maxLength={1}
-              autoComplete={index === 0 ? "one-time-code" : "off"}
-              autoFocus={index === 0}
-              placeholder="0"
-              aria-label={`Digit ${index + 1} of 4`}
-              aria-invalid={state.error ? true : undefined}
-              aria-describedby="access-code-hint"
-              className="h-16 w-12 bg-white p-0 text-center font-mono text-3xl font-bold text-pine-soft placeholder:text-pine-soft/20 sm:w-14"
-            />
+            <div key={index} className={cn(digit && "pop-in motion-reduce:animate-none")}>
+              <Input
+                id={`access-code-${index}`}
+                ref={(element) => {
+                  inputs.current[index] = element;
+                }}
+                value={digit}
+                onChange={(event) => handleChange(index, event.target.value)}
+                onPaste={(event) => handlePaste(index, event)}
+                onKeyDown={(event) => handleKeyDown(index, event)}
+                onFocus={(event) => event.target.select()}
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={1}
+                autoComplete={index === 0 ? "one-time-code" : "off"}
+                autoFocus={index === 0}
+                placeholder="0"
+                aria-label={`Digit ${index + 1} of 4`}
+                aria-invalid={state.error ? true : undefined}
+                aria-describedby="access-code-hint"
+                className={cn(
+                  "h-16 w-12 bg-white p-0 text-center font-mono text-3xl font-bold text-pine-soft placeholder:text-pine-soft/20 sm:w-14 transition-[transform,box-shadow,background-color,border-color]",
+                  digit && "bg-[#fffdf4] -translate-y-0.5 shadow-[4px_4px_0px_0px_var(--ink)]",
+                  state.error && "border-destructive/70",
+                )}
+              />
+            </div>
           ))}
         </div>
         <p id="access-code-hint" className="text-center text-xs font-medium text-pine-soft/60">
@@ -142,7 +148,7 @@ export function ParticipantLoginForm() {
       </fieldset>
 
       {state.error ? (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="pop-in motion-reduce:animate-none">
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       ) : null}
