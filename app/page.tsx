@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Gift } from "lucide-react";
 import { ParticipantLoginForm } from "@/components/auth/participant-login-form";
 import { Reveal } from "@/components/motion/reveal";
+import { RegistrationDeadline } from "@/components/register/registration-deadline";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -50,11 +51,6 @@ async function HomeCard() {
               ? "Add your name and get your 4-digit code. The reveal opens when the draw starts."
               : "Enter your 4-digit code."}
           </CardDescription>
-          {canRegister && registrationClosesAt ? (
-            <p className="text-xs font-semibold text-pine-soft/60">
-              Registration closes {formatLocalDateTime(registrationClosesAt)}.
-            </p>
-          ) : null}
           {status === "closed" && registrationClosesAt ? (
             <p className="text-xs font-semibold text-pine-soft/60">
               Registration closed {formatLocalDateTime(registrationClosesAt)}.
@@ -63,6 +59,9 @@ async function HomeCard() {
         </CardHeader>
 
         <CardContent className="flex flex-col gap-4 px-6 pt-5 pb-6 sm:px-7">
+          {canRegister && registrationClosesAt ? (
+            <RegistrationDeadline closesAt={registrationClosesAt} />
+          ) : null}
           {canRegister ? (
             <div className="flex flex-col gap-3 pt-1">
               <Link

@@ -17,26 +17,27 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
 
 ## Current state (2026-12-09)
 
-- **Where we are:** development is complete. Phases 0–7 are `CONFIRMED`;
-  phase 8 is code-complete but stays `READY FOR USER TEST` until the app is
-  deployed (only the user can confirm a phase, and there is no production URL
-  yet).
+- **Where we are:** development is complete and the app is deployed. Phases
+  0–7 are `CONFIRMED`; phase 8 is code-complete. The user deployed to Vercel
+  and smoke-tested the production URL on 2026-12-09, so phase 8 stays
+  `READY FOR USER TEST` until they say `phase 8 confirmed`.
 - **Final feature set:** festive neo-brutalist UI with animated background and
   playful micro-interactions; 4-box OTP code entry; reveal celebration;
-  draw-status-aware home page; optional registration closing deadline; safe
-  interactive database cleaner; admin settings, participants, pairings, draw,
-  and reveal tracking.
+  draw-status-aware home page; optional registration closing deadline with a
+  high-visibility deadline banner; safe interactive database cleaner; admin
+  settings, participants, pairings, draw, and reveal tracking.
 - **Branding:** `NEXT_PUBLIC_COMPANY_NAME="Sterling Steels"` in `.env.local`,
   real `public/logo.png` in the header; `lib/config.ts` falls back to
   "Our Company". Event title is **"Sterling Santa"** in the live database and is
   editable at `/admin/settings`.
 - **Live database at 2026-12-09:** 0 participants, `draw_status = open`,
-  0 assignments, `registration_closes_at = 2026-12-09T08:20:00Z` (left over from
-  testing). Before the real event, run `npm run db:clean` and clear or update the
-  deadline in `/admin/settings`.
-- **Deployment:** not done yet; `NEXT_PUBLIC_SITE_URL` is unset locally. Follow
-  the README deploy steps, then `npm run db:clean` in interactive mode and
-  `npm run test:smoke` against the deployed URL.
+  0 assignments, `registration_closes_at = 2026-12-11T00:00:00Z` (set for the
+  real event). The home and register cards show the deadline in a gold
+  neo-brutalist banner with a countdown chip.
+- **Deployment:** hosted on Vercel and tested by the user on 2026-12-09;
+  `NEXT_PUBLIC_SITE_URL` is set in Vercel. Before the real event, clear or
+  update the deadline in `/admin/settings` and run `npm run db:clean` if the
+  production database needs cleanup.
 - **Agent tooling:** `.agents/` (UI/UX and unslop skills) and `skills-lock.json`
   are committed for local agent use. They are not app runtime code, and ESLint
   ignores `.agents/**`.
@@ -534,14 +535,27 @@ production URL exists yet.
   `--interactive` forces the menu.
 - README scripts table and production cleaner commands updated.
 
+### Registration deadline callout (2026-12-09)
+
+- Added `components/register/registration-deadline.tsx`: a gold neo-brutalist
+  banner with a red edge stripe, bobbing calendar-clock badge, the closing date
+  in display type, and a "x days left" chip.
+- The home and register cards now show it above the register CTA / form instead
+  of the old small grey line, so the deadline is impossible to miss.
+- `formatTimeRemaining` in `lib/utils/datetime.ts` powers the countdown; added
+  `lib/utils/datetime.test.ts` (5 cases).
+- Docs: README project status and `ai/02-design-system.md` updated; deployment
+  status recorded as live on Vercel.
+
 ### Final wrap-up (2026-12-09)
 
 - Project is feature-complete. Latest work: draw-status-aware home page
   (`d1f6ce0`), playful motion pass (`e6caf88`), optional registration closing
-  deadline (`af9ff8a`), and the interactive database cleaner (`ee51d5e`).
+  deadline (`af9ff8a`), the interactive database cleaner (`ee51d5e`), and the
+  deadline callout on the public cards.
 - Docs synced: README project status, scripts table, deploy notes, and this
   current-state summary. Migration references now say `0001`–`0005`, and the
   deploy section shows the interactive cleaner.
-- Remaining external step: deploy to Vercel, set `NEXT_PUBLIC_SITE_URL` to the
-  production URL, then run the cleaner and `npm run test:smoke`. Phase 8 stays
+- Deployment: the user hosted the app on Vercel and tested the production URL
+  on 2026-12-09; `NEXT_PUBLIC_SITE_URL` is set there. Phase 8 stays
   `READY FOR USER TEST` until the user confirms it.

@@ -17,16 +17,18 @@ revealed their gift. Participants only ever see their own person.
 
 ## Project status (2026-12-09)
 
-- **Development is complete.** Phases 0–7 are confirmed and phase 8
-  (hardening + deploy) is code-complete. See `ai/PROGRESS.md` for the full
-  history and the live database state.
+- **Development is complete and the app is live.** Phases 0–7 are confirmed
+  and phase 8 (hardening + deploy) is code-complete. The user deployed to
+  Vercel and tested the production URL on 2026-12-09. See `ai/PROGRESS.md` for
+  the full history and the live database state.
 - The final UI includes the festive neo-brutalist theme, animated background,
-  playful micro-interactions, OTP-style code entry, reveal celebration, and an
-  optional registration closing deadline set in `/admin/settings`.
-- **Deployment is the only remaining step.** Nothing is deployed yet;
-  `NEXT_PUBLIC_SITE_URL` is unset locally. Follow the Vercel steps below and
-  run the database cleaner in interactive mode (`npm run db:clean`) before the
-  real event.
+  playful micro-interactions, OTP-style code entry, reveal celebration, a
+  high-visibility registration deadline banner, and an optional registration
+  closing deadline set in `/admin/settings`.
+- **Before the real event:** clear or update the registration deadline in
+  `/admin/settings`, and run the database cleaner in interactive mode
+  (`npm run db:clean`) against the production project if needed. Phase 8 stays
+  `READY FOR USER TEST` until the user confirms it.
 
 ## Stack
 

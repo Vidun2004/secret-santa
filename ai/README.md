@@ -1,7 +1,7 @@
 # AI Instructions: Secret Santa
 
-> **Status:** the project is feature-complete as of 2026-12-09. Code for all
-> phases is done; phase 8 is waiting only on deployment and the user's
+> **Status:** the project is feature-complete and deployed as of 2026-12-09.
+> Code for all phases is done; phase 8 is waiting only on the user's final
 > confirmation. See `ai/PROGRESS.md` for the current state.
 
 You are building **Secret Santa**, a small web app for a company. Participants

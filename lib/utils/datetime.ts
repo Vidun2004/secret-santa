@@ -8,6 +8,25 @@ export function formatLocalDateTime(value: string): string {
   }).format(date);
 }
 
+/** Human-friendly time left until a deadline, or null once it has passed. */
+export function formatTimeRemaining(
+  value: string,
+  now = Date.now(),
+): string | null {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+
+  const remainingMs = date.getTime() - now;
+  if (remainingMs <= 0) return null;
+
+  const hours = Math.floor(remainingMs / 3_600_000);
+  if (hours < 1) return "Less than 1 hour left";
+  if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} left`;
+
+  const days = Math.floor(hours / 24);
+  return `${days} ${days === 1 ? "day" : "days"} left`;
+}
+
 /** Convert an ISO timestamp to a `datetime-local` input value in local time. */
 export function toDateTimeLocalValue(value: string): string {
   const date = new Date(value);

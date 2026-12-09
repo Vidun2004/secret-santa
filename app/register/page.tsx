@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Gift } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { RegisterForm } from "@/components/register/register-form";
+import { RegistrationDeadline } from "@/components/register/registration-deadline";
 import {
   Card,
   CardContent,
@@ -76,14 +77,13 @@ async function RegistrationCard() {
           <CardDescription className="text-sm font-medium text-pine-soft/70">
             Add your name and get your 4-digit code.
           </CardDescription>
-          {registrationClosesAt ? (
-            <p className="text-xs font-semibold text-pine-soft/60">
-              Registration closes {formatLocalDateTime(registrationClosesAt)}.
-            </p>
-          ) : null}
         </CardHeader>
 
         <CardContent className="flex flex-col gap-4 px-6 pt-5 pb-6 sm:px-7">
+          {registrationClosesAt ? (
+            <RegistrationDeadline closesAt={registrationClosesAt} />
+          ) : null}
+
           <p className="inline-flex w-fit items-center gap-2 self-center rounded-md border-2 border-ink bg-gold/15 px-3 py-1.5 text-xs font-bold text-pine-soft shadow-[2px_2px_0px_0px_var(--ink)]">
             <Gift className="size-3.5 text-santa-red" aria-hidden="true" />
             Gift budget: LKR 2,000
