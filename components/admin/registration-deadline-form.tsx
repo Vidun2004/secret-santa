@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { eventTimeZone } from "@/lib/config";
 
 export function RegistrationDeadlineForm({
   initialValue,
@@ -33,8 +34,8 @@ export function RegistrationDeadlineForm({
           className="border-pine-soft/20 bg-white/70 text-pine-soft"
         />
         <p className="text-xs text-pine-soft/55">
-          Uses your local time. Leave empty for no deadline. Registration also
-          closes when the draw starts.
+          Uses {eventTimeZone} time. Leave empty for no deadline. Registration
+          also closes when the draw starts.
         </p>
       </div>
 

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { dateTimeLocalToIso } from "@/lib/utils/datetime";
 
 export type SettingsActionState = {
   error?: string;
@@ -56,11 +57,11 @@ export async function updateRegistrationDeadline(
   let value: string | null = null;
 
   if (raw) {
-    const parsed = new Date(raw);
-    if (Number.isNaN(parsed.getTime())) {
+    const iso = dateTimeLocalToIso(raw);
+    if (!iso) {
       return { error: "Please enter a valid closing date and time." };
     }
-    value = parsed.toISOString();
+    value = iso;
   }
 
   const supabase = createAdminClient();

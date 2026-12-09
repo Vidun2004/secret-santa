@@ -61,6 +61,7 @@ full list:
 | `SESSION_SECRET` | 32+ random characters, signs participant sessions |
 | `ADMIN_EMAILS` | Comma separated admin allowlist |
 | `NEXT_PUBLIC_COMPANY_NAME` | Company name used in the branding |
+| `NEXT_PUBLIC_EVENT_TIME_ZONE` | IANA timezone for the registration deadline (default `Asia/Colombo`) |
 | `NEXT_PUBLIC_SITE_URL` | Public URL for metadata/Open Graph (optional locally) |
 
 Generate a session secret with:
@@ -102,7 +103,10 @@ them on the new machine.
   login and open-registration cards intentionally use text headings instead.
   If the file is missing a gold gift icon is used instead.
 - The event title and optional registration closing time are stored in
-  `app_settings` and can be changed at `/admin/settings` without a deploy.
+  `app_settings` and can be changed at `/admin/settings` without a deploy. The
+  deadline uses `NEXT_PUBLIC_EVENT_TIME_ZONE` (default `Asia/Colombo`) for both
+  the admin field and the public banner, so it shows the same time on every
+  machine.
 
 ## Supabase setup
 
@@ -272,7 +276,7 @@ temporary participant — only run it while the draw is open.
    detected automatically (Next.js).
 2. Add every variable from `.env.example` in **Project → Settings →
    Environment Variables**. Use production values for `NEXT_PUBLIC_SITE_URL`,
-   `SESSION_SECRET` and `ADMIN_EMAILS`.
+   `SESSION_SECRET`, `ADMIN_EMAILS` and `NEXT_PUBLIC_EVENT_TIME_ZONE`.
 3. In Supabase, set **Authentication → URL Configuration**:
    - **Site URL**: your production URL (for example
      `https://secret-santa.example.com`).

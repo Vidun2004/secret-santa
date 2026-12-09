@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/card";
 import { companyName } from "@/lib/config";
 import { getStoredEventSettings } from "@/lib/db/settings";
-import { toDateTimeLocalValue } from "@/lib/utils/datetime";
+import { toEventDateTimeLocalValue } from "@/lib/utils/datetime";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -77,7 +77,9 @@ async function SettingsContent() {
           <CardContent>
             <RegistrationDeadlineForm
               initialValue={
-                registrationClosesAt ? toDateTimeLocalValue(registrationClosesAt) : ""
+                registrationClosesAt
+                  ? toEventDateTimeLocalValue(registrationClosesAt)
+                  : ""
               }
             />
           </CardContent>

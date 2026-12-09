@@ -17,7 +17,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { getParticipantSession } from "@/lib/auth/participant-session";
 import { getRegistrationState } from "@/lib/db/registration";
-import { formatLocalDateTime } from "@/lib/utils/datetime";
+import { formatEventDateTime } from "@/lib/utils/datetime";
 import { cn } from "@/lib/utils";
 
 export default function Home() {
@@ -53,7 +53,7 @@ async function HomeCard() {
           </CardDescription>
           {status === "closed" && registrationClosesAt ? (
             <p className="text-xs font-semibold text-pine-soft/60">
-              Registration closed {formatLocalDateTime(registrationClosesAt)}.
+              Registration closed {formatEventDateTime(registrationClosesAt)}.
             </p>
           ) : null}
         </CardHeader>

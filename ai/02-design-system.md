@@ -35,9 +35,11 @@ Hard shadows are exposed as `--shadow-neo` (4px), `--shadow-neo-lg` (6px) and
 - Pills and tags: gold or cream with ink border, used for the event title and
   status badges.
 - Registration deadline callout: full-width gold banner on the home and
-  register cards with a red edge stripe, a bobbing calendar-clock badge and a
-  hard-edged "x days left" chip. The closing date is the largest text in the
-  banner so it reads before the form.
+  register cards with a thick ink border, hard shadow and a "x days left"
+  chip. The closing date is the largest text in the banner so it reads before
+  the form. The date is formatted in the event timezone
+  (`NEXT_PUBLIC_EVENT_TIME_ZONE`, default `Asia/Colombo`), not the server or
+  viewer timezone.
 - The reveal card has a red/cream candy-stripe strip across the top, a large
   circular photo or initials avatar, and a playful spring entrance.
 - Admin screens reuse the same primitives but keep tables and dense controls

@@ -31,9 +31,9 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
   "Our Company". Event title is **"Sterling Santa"** in the live database and is
   editable at `/admin/settings`.
 - **Live database at 2026-12-09:** 0 participants, `draw_status = open`,
-  0 assignments, `registration_closes_at = 2026-12-11T00:00:00Z` (set for the
-  real event). The home and register cards show the deadline in a gold
-  neo-brutalist banner with a countdown chip.
+  0 assignments, `registration_closes_at = 2026-12-10T18:30:00Z` (Dec 11,
+  12:00 AM Sri Lanka time). The home and register cards show the deadline in a
+  gold neo-brutalist banner with a countdown chip.
 - **Deployment:** hosted on Vercel and tested by the user on 2026-12-09;
   `NEXT_PUBLIC_SITE_URL` is set in Vercel. Before the real event, clear or
   update the deadline in `/admin/settings` and run `npm run db:clean` if the
@@ -546,6 +546,20 @@ production URL exists yet.
   `lib/utils/datetime.test.ts` (5 cases).
 - Docs: README project status and `ai/02-design-system.md` updated; deployment
   status recorded as live on Vercel.
+
+### Deadline timezone + countdown fix (2026-12-09)
+
+- The deadline is now pinned to the event timezone
+  (`NEXT_PUBLIC_EVENT_TIME_ZONE`, default `Asia/Colombo`) instead of the
+  server's timezone. The admin field and public banner round-trip the same
+  wall-clock time on Vercel, local dev and every visitor's machine.
+- `dateTimeLocalToIso()` parses the admin `datetime-local` value as event time,
+  and `toEventDateTimeLocalValue()` / `formatEventDateTime()` render it back in
+  that timezone.
+- `formatTimeRemaining()` now rounds day counts up, so a Dec 11 midnight
+  deadline reads **"2 days left"** on Dec 9 instead of "1 day left".
+- Added a timezone env entry to `.env.example` and tests for the conversion
+  round-trip. Current live deadline: Dec 11, 2026, 12:00 AM (Colombo).
 
 ### Final wrap-up (2026-12-09)
 

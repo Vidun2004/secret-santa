@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getRegistrationState } from "@/lib/db/registration";
-import { formatLocalDateTime } from "@/lib/utils/datetime";
+import { formatEventDateTime } from "@/lib/utils/datetime";
 
 export const metadata: Metadata = {
   title: "Register",
@@ -42,7 +42,7 @@ async function RegistrationCard() {
       status === "drawn"
         ? "The draw has already started."
         : registrationClosesAt
-          ? `Registration closed on ${formatLocalDateTime(registrationClosesAt)}.`
+          ? `Registration closed on ${formatEventDateTime(registrationClosesAt)}.`
           : "Registration is closed.";
 
     return (

@@ -61,7 +61,7 @@ app_settings (                           -- single row (id = 1)
   draw_status text not null default 'open'
     check (draw_status in ('open','drawn')),
   drawn_at timestamptz,
-  registration_closes_at timestamptz     -- optional; closes registration when past
+  registration_closes_at timestamptz     -- optional; stored as UTC, shown in event timezone
 )
 ```
 
