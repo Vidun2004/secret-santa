@@ -562,6 +562,14 @@ production URL exists yet.
 - Added a timezone env entry to `.env.example` and tests for the conversion
   round-trip. Current live deadline: Dec 11, 2026, 12:00 AM (Colombo).
 
+### Admin stealth nav toggle (2026-12-10)
+
+- Typing `santa` anywhere on an admin page (outside form fields) toggles a
+  temporary stealth mode that hides the **Draw** and **Pairings** nav links.
+  Typing it again restores them; the state is in-memory only, so reloading the
+  page brings the links back. Implemented in `components/admin/admin-nav.tsx`.
+  The pages stay reachable by direct URL; only the nav entries are hidden.
+
 ### Participant actions + PDF export (2026-12-10)
 
 - Participant row actions no longer use transparent ghost buttons. View code,
