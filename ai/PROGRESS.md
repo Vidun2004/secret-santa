@@ -565,10 +565,13 @@ production URL exists yet.
 ### Admin stealth nav toggle (2026-12-10)
 
 - Typing `santa` anywhere on an admin page (outside form fields) toggles a
-  temporary stealth mode that hides the **Draw** and **Pairings** nav links.
-  Typing it again restores them; the state is in-memory only, so reloading the
-  page brings the links back. Implemented in `components/admin/admin-nav.tsx`.
-  The pages stay reachable by direct URL; only the nav entries are hidden.
+  temporary stealth mode that hides the **Draw** and **Pairings** nav links
+  plus their quick-action cards on the dashboard. Typing it again restores
+  them; the state is in-memory only, so reloading the page brings the links
+  back. A shared client provider (`components/admin/stealth-mode.tsx`) feeds
+  `components/admin/admin-nav.tsx` and
+  `components/admin/dashboard-quick-actions.tsx`. The pages stay reachable by
+  direct URL; only the links are hidden.
 
 ### Participant actions + PDF export (2026-12-10)
 

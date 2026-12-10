@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Users, Shuffle, Eye, Settings } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { useStealthMode } from "@/components/admin/stealth-mode";
 import { cn } from "@/lib/utils";
 
 const items = [
@@ -16,52 +16,10 @@ const items = [
 ];
 
 const HIDDEN_HREFS = new Set(["/admin/draw", "/admin/pairings"]);
-const SECRET = "santa";
 
-/** Typing "santa" anywhere in the admin (outside form fields) toggles a
- * temporary stealth mode that hides the Draw and Pairings nav links. The
- * state lives only in memory, so a reload brings the links back. */
 export function AdminNav() {
   const pathname = usePathname();
-  const [stealth, setStealth] = useState(false);
-  const buffer = useRef("");
-
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.metaKey || event.ctrlKey || event.altKey) {
-        buffer.current = "";
-        return;
-      }
-
-      const target = event.target as HTMLElement | null;
-      if (
-        target?.isContentEditable ||
-        target?.tagName === "INPUT" ||
-        target?.tagName === "TEXTAREA" ||
-        target?.tagName === "SELECT"
-      ) {
-        buffer.current = "";
-        return;
-      }
-
-      if (!/^[a-z]$/i.test(event.key)) {
-        buffer.current = "";
-        return;
-      }
-
-      buffer.current = `${buffer.current}${event.key.toLowerCase()}`.slice(
-        -SECRET.length,
-      );
-
-      if (buffer.current === SECRET) {
-        buffer.current = "";
-        setStealth((value) => !value);
-      }
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  const stealth = useStealthMode();
 
   const visibleItems = stealth
     ? items.filter((item) => !HIDDEN_HREFS.has(item.href))
