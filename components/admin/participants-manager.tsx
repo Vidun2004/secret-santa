@@ -28,6 +28,7 @@ import {
 } from "@/lib/actions/admin-participants";
 import type { AdminParticipant } from "@/lib/db/admin";
 import { CopyButton } from "@/components/admin/copy-button";
+import { ExportParticipantsButton } from "@/components/admin/export-participants-button";
 import { RegistrationLinkButton } from "@/components/admin/registration-link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -213,7 +214,10 @@ export function ParticipantsManager({
               </CardDescription>
             </div>
             <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
-              <RegistrationLinkButton />
+              <div className="flex flex-wrap items-center gap-2">
+                <RegistrationLinkButton />
+                <ExportParticipantsButton participants={participants} />
+              </div>
               <p className="text-xs text-pine-soft/55">
                 Link: <code className="font-medium">/register</code>
               </p>
@@ -323,12 +327,13 @@ export function ParticipantsManager({
                           </TableCell>
 
                           <TableCell className="px-3">
-                            <div className="flex items-center justify-end gap-1">
+                            <div className="flex items-center justify-end gap-2">
                               <Button
                                 type="button"
-                                variant="ghost"
+                                variant="outline"
                                 size="icon-sm"
                                 title="View access code"
+                                className="bg-gold/25 hover:bg-gold/45"
                                 onClick={() => openCodeDialog(participant)}
                               >
                                 <KeyRound aria-hidden="true" />
@@ -338,9 +343,10 @@ export function ParticipantsManager({
                               </Button>
                               <Button
                                 type="button"
-                                variant="ghost"
+                                variant="outline"
                                 size="icon-sm"
                                 title="Edit participant"
+                                className="bg-white hover:bg-[#fff0cc]"
                                 disabled={drawLocked}
                                 onClick={() => setEditTarget(participant)}
                               >
@@ -351,9 +357,10 @@ export function ParticipantsManager({
                               </Button>
                               <Button
                                 type="button"
-                                variant="ghost"
+                                variant="outline"
                                 size="icon-sm"
                                 title="Delete participant"
+                                className="bg-[#ffd7d7] text-[#8f1d1d] hover:bg-[#ffc2c2]"
                                 disabled={drawLocked}
                                 onClick={() => setDeleteTarget(participant)}
                               >

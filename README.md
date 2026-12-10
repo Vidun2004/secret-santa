@@ -160,7 +160,8 @@ the service role key, and RLS is enabled with no public policies.
    `/admin/participants`. You can optionally set a registration closing time in
    `/admin/settings`; registration also closes automatically when the draw starts.
 2. **Recover codes.** `/admin/participants` shows every participant and their
-   code. Use the copy button if someone loses theirs.
+   code. Use the copy button if someone loses theirs, or **Export PDF** to
+   download a clean participant list for the event.
 3. **Optional: force pairings.** On `/admin/draw`, pick a giver and receiver and
    click **Add pair** (or **Surprise pair**). Plans stay in the admin browser
    until the draw starts. Everyone not forced is still drawn at random, and

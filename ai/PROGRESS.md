@@ -15,7 +15,7 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
 | 7     | Christmas polish and branding          | CONFIRMED   | 2026-12-07        |
 | 8     | Hardening and deploy                   | READY FOR USER TEST |            | 
 
-## Current state (2026-12-09)
+## Current state (2026-12-10)
 
 - **Where we are:** development is complete and the app is deployed. Phases
   0–7 are `CONFIRMED`; phase 8 is code-complete. The user deployed to Vercel
@@ -25,12 +25,13 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
   playful micro-interactions; 4-box OTP code entry; reveal celebration;
   draw-status-aware home page; optional registration closing deadline with a
   high-visibility deadline banner; safe interactive database cleaner; admin
-  settings, participants, pairings, draw, and reveal tracking.
+  settings, participants (with PDF export), pairings, draw, and reveal
+  tracking.
 - **Branding:** `NEXT_PUBLIC_COMPANY_NAME="Sterling Steels"` in `.env.local`,
   real `public/logo.png` in the header; `lib/config.ts` falls back to
   "Our Company". Event title is **"Sterling Santa"** in the live database and is
   editable at `/admin/settings`.
-- **Live database at 2026-12-09:** 0 participants, `draw_status = open`,
+- **Live database at 2026-12-10:** 14 participants, `draw_status = open`,
   0 assignments, `registration_closes_at = 2026-12-10T18:30:00Z` (Dec 11,
   12:00 AM Sri Lanka time). The home and register cards show the deadline in a
   gold neo-brutalist banner with a countdown chip.
@@ -560,6 +561,17 @@ production URL exists yet.
   deadline reads **"2 days left"** on Dec 9 instead of "1 day left".
 - Added a timezone env entry to `.env.example` and tests for the conversion
   round-trip. Current live deadline: Dec 11, 2026, 12:00 AM (Colombo).
+
+### Participant actions + PDF export (2026-12-10)
+
+- Participant row actions no longer use transparent ghost buttons. View code,
+  edit and delete are now outline buttons with gold, white and red fills, ink
+  borders and hard shadows, so they read clearly on the cream table.
+- Added an **Export PDF** button to `/admin/participants`. It builds a clean
+  A4 table (name, department, registration date, active status; no access
+  codes) with `jspdf` + `jspdf-autotable`, imported dynamically on click.
+- The export covers all participants, not just the current search filter.
+- Docs: README event workflow and `ai/02-design-system.md` updated.
 
 ### Final wrap-up (2026-12-09)
 

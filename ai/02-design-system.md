@@ -43,7 +43,12 @@ Hard shadows are exposed as `--shadow-neo` (4px), `--shadow-neo-lg` (6px) and
 - The reveal card has a red/cream candy-stripe strip across the top, a large
   circular photo or initials avatar, and a playful spring entrance.
 - Admin screens reuse the same primitives but keep tables and dense controls
-  quieter.
+  quieter. Table row actions are outline buttons with gold, white or red fills
+  and ink borders, so they stay visible against the cream table instead of
+  blending in.
+- `/admin/participants` can export the full participant list as a PDF (name,
+  department, registration date and active status; no access codes) via
+  `jspdf` + `jspdf-autotable`, imported only when the button is used.
 
 ## Branding
 - Company name from `NEXT_PUBLIC_COMPANY_NAME` (currently "Sterling Steels"),
