@@ -25,16 +25,22 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
   playful micro-interactions; 4-box OTP code entry; reveal celebration;
   draw-status-aware home page; optional registration closing deadline with a
   high-visibility deadline banner; safe interactive database cleaner; admin
-  settings, participants (with PDF export), pairings, draw, and reveal
-  tracking.
+  settings, participants (with PDF export), pairings, draw with post-draw
+  pairing correction, and reveal tracking.
 - **Branding:** `NEXT_PUBLIC_COMPANY_NAME="Sterling Steels"` in `.env.local`,
   real `public/logo.png` in the header; `lib/config.ts` falls back to
   "Our Company". Event title is **"Sterling Santa"** in the live database and is
   editable at `/admin/settings`.
-- **Live database at 2026-12-10:** 14 participants, `draw_status = open`,
-  0 assignments, `registration_closes_at = 2026-12-10T18:30:00Z` (Dec 11,
-  12:00 AM Sri Lanka time). The home and register cards show the deadline in a
-  gold neo-brutalist banner with a countdown chip.
+- **Live database at 2026-12-11:** 39 participants, `draw_status = drawn`
+  (started 2026-12-11 04:14 UTC), 39 assignments, 30 revealed and 9 still
+  unrevealed. Registration closed automatically at 04:30 UTC (10:00 AM Sri
+  Lanka time). The home and register cards show the deadline in a gold
+  neo-brutalist banner with a countdown chip.
+- **Live migration 0006:** applied on 2026-12-11 with
+  `supabase db query --linked -f supabase/migrations/0006_swap_draw_assignments.sql`.
+  Verified `service_role` can execute `swap_draw_assignments`, `anon` cannot,
+  and a real two-pairing swap inside a rolled-back block produced the correct
+  receivers without changing live data.
 - **Deployment:** hosted on Vercel and tested by the user on 2026-12-09;
   `NEXT_PUBLIC_SITE_URL` is set in Vercel. Before the real event, clear or
   update the deadline in `/admin/settings` and run `npm run db:clean` if the
@@ -561,6 +567,22 @@ production URL exists yet.
   deadline reads **"2 days left"** on Dec 9 instead of "1 day left".
 - Added a timezone env entry to `.env.example` and tests for the conversion
   round-trip. Current live deadline: Dec 11, 2026, 12:00 AM (Colombo).
+
+### Pairing correction after the draw (2026-12-11)
+
+- After the draw starts, the pairings table on `/admin/pairings` and
+  `/admin/draw` now has a **Change** action. Pick a new person for a giver and
+  the app swaps receivers with the giver who currently has that person, keeping
+  every participant assigned exactly once.
+- Only pairings where both affected givers are still unrevealed can move. Once
+  a giver has revealed, their row shows **Locked**. The rules live in
+  `lib/draw/swap.ts` with unit tests, and are re-checked in the server action.
+- New server action: `changeAssignmentReceiver` in `lib/actions/admin-draw.ts`.
+- New migration: `supabase/migrations/0006_swap_draw_assignments.sql` adds the
+  `swap_draw_assignments(uuid, uuid)` RPC so the swap is atomic (the
+  `unique(receiver_id)` constraint would collide halfway through two updates).
+  Applied to the live project on 2026-12-11; only `service_role` can execute it.
+- New UI: `components/admin/pairings-table.tsx`, reused by both screens.
 
 ### Admin stealth nav toggle (2026-12-10)
 

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/admin";
 import { generateAssignments, type ForcedPair } from "@/lib/draw/generate";
+import { getSwappableAssignments } from "@/lib/draw/swap";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type DrawActionState = {
@@ -17,6 +18,11 @@ const forcedPairSchema = z.object({
 });
 
 const forcedPairsSchema = z.array(forcedPairSchema).max(500);
+
+const changeReceiverSchema = z.object({
+  giverId: z.uuid("Invalid giver."),
+  receiverId: z.uuid("Invalid receiver."),
+});
 
 function revalidateDrawScreens() {
   revalidatePath("/admin");
@@ -126,6 +132,118 @@ export async function resetDraw(confirmation: string): Promise<DrawActionState> 
 
   if (settingsError) {
     return { error: "Could not reopen the draw. Please try again." };
+  }
+
+  revalidateDrawScreens();
+  return { success: true };
+}
+
+/**
+ * Moves one giver to a different receiver by swapping receivers with another
+ * unrevealed assignment. Refuses when either giver has already revealed, since
+ * they may have seen their current person. The database function performs the
+ * swap in one transaction so the unique receiver constraint is never violated.
+ */
+export async function changeAssignmentReceiver(
+  input: unknown,
+): Promise<DrawActionState> {
+  await requireAdmin();
+
+  const parsed = changeReceiverSchema.safeParse(input);
+  if (!parsed.success) {
+    return { error: "That pairing change is not valid." };
+  }
+
+  const { giverId, receiverId } = parsed.data;
+
+  if (giverId === receiverId) {
+    return { error: "A participant cannot give to themselves." };
+  }
+
+  const supabase = createAdminClient();
+
+  const { data: settings, error: settingsError } = await supabase
+    .from("app_settings")
+    .select("draw_status")
+    .eq("id", 1)
+    .single();
+
+  if (settingsError) {
+    return { error: "Could not read the draw status." };
+  }
+
+  if (settings.draw_status !== "drawn") {
+    return { error: "Start the draw before changing pairings." };
+  }
+
+  const { data: rows, error: assignmentsError } = await supabase
+    .from("draw_assignments")
+    .select("giver_id, receiver_id, revealed_at");
+
+  if (assignmentsError) {
+    return { error: "Could not load the pairings." };
+  }
+
+  const assignments = rows.map((row) => ({
+    giverId: row.giver_id,
+    receiverId: row.receiver_id,
+    revealedAt: row.revealed_at,
+  }));
+
+  const target = assignments.find(
+    (assignment) => assignment.giverId === giverId,
+  );
+
+  if (!target) {
+    return { error: "That assignment no longer exists. Refresh the page." };
+  }
+
+  if (target.revealedAt) {
+    return {
+      error:
+        "That person has already revealed their gift, so their pairing is locked.",
+    };
+  }
+
+  const partner = getSwappableAssignments(target, assignments).find(
+    (assignment) => assignment.receiverId === receiverId,
+  );
+
+  if (!partner) {
+    return {
+      error:
+        "That change is not available. The pairing may have been revealed or already corrected. Refresh and try again.",
+    };
+  }
+
+  const { error: swapError } = await supabase.rpc("swap_draw_assignments", {
+    giver_a: giverId,
+    giver_b: partner.giverId,
+  });
+
+  if (swapError) {
+    if (
+      swapError.code === "PGRST202" ||
+      swapError.message.includes("Could not find the function")
+    ) {
+      return {
+        error:
+          "Pairing changes are not enabled in the database yet. Run supabase/migrations/0006_swap_draw_assignments.sql in Supabase, then try again.",
+      };
+    }
+
+    if (swapError.message.includes("already revealed")) {
+      return {
+        error:
+          "Someone in that pairing has already revealed their gift. Refresh and choose another.",
+      };
+    }
+
+    if (swapError.message.includes("themselves")) {
+      return { error: "That swap would make someone give to themselves." };
+    }
+
+    return { error: "Could not change the pairing. Refresh and try again." };
   }
 
   revalidateDrawScreens();

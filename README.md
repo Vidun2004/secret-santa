@@ -82,7 +82,7 @@ On the other computer:
 2. Run `npm install`.
 3. Copy `.env.example` to `.env.local` and fill in the values. To keep the same
    event data, reuse the same Supabase project URL and keys. For a clean event,
-   create a new Supabase project, run all five migrations, and create the admin
+   create a new Supabase project, run all six migrations, and create the admin
    user (see **Supabase setup**).
 4. Run `npm run dev`, then check `npm test` and `npm run test:smoke`.
 5. For a clean rehearsal: on `/admin/draw` use **Reset draw** (type `RESET`),
@@ -136,6 +136,7 @@ the service role key, and RLS is enabled with no public policies.
    | 3 | `supabase/migrations/0003_draw_function.sql` | `start_draw()` / `reset_draw()` RPCs, service role only |
    | 4 | `supabase/migrations/0004_onboarding.sql` | Self-registration: 4-digit access codes + consent fields |
    | 5 | `supabase/migrations/0005_registration_deadline.sql` | Optional registration closing deadline (`registration_closes_at`) |
+   | 6 | `supabase/migrations/0006_swap_draw_assignments.sql` | `swap_draw_assignments()` RPC for correcting unrevealed pairings |
 
    If you use the Supabase CLI instead, the same files work as regular
    migrations (`supabase db push`).
@@ -168,11 +169,16 @@ the service role key, and RLS is enabled with no public policies.
    nobody can be forced to give to themselves.
 4. **Start the draw.** Confirm the dialog. Registration, edits, deactivation and
    deletion lock immediately. The pairings table appears.
-5. **Share the picker.** Participants go to `/` and log in with their code. They
+5. **Fix a pairing before reveal (optional).** On `/admin/pairings` or
+   `/admin/draw`, click **Change** on an unrevealed pairing and pick a new person.
+   The admin swap exchanges receivers with another unrevealed giver, so the
+   list stays complete. Anyone who has already revealed is locked and cannot be
+   moved.
+6. **Share the picker.** Participants go to `/` and log in with their code. They
    see the carousel, press **Pick my Secret Santa**, and get their person.
-6. **Track reveals.** `/admin/pairings` shows every giver → receiver and who has
+7. **Track reveals.** `/admin/pairings` shows every giver → receiver and who has
    revealed. Returning participants see the same person without another spin.
-7. **Reset if needed.** On `/admin/draw`, use **Reset draw** and type `RESET`.
+8. **Reset if needed.** On `/admin/draw`, use **Reset draw** and type `RESET`.
    This deletes all pairings and reveals, reopens registration and returns the
    status to open. The event title can be changed on `/admin/settings`.
 
@@ -250,7 +256,7 @@ smoke test treats that as expected.
 
 ### Prepare the production database first
 
-1. Create or pick the production Supabase project and run migrations `0001`–`0005`
+1. Create or pick the production Supabase project and run migrations `0001`–`0006`
    in the SQL editor.
 2. Create the admin user in **Authentication → Users** and add its email to
    `ADMIN_EMAILS`.

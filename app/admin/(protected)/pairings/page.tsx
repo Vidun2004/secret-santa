@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Eye, Gift, Users } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { AdminPageSkeleton } from "@/components/admin/admin-page-skeleton";
-import { Badge } from "@/components/ui/badge";
+import { PairingsTable } from "@/components/admin/pairings-table";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -13,14 +13,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { getDrawData } from "@/lib/db/draw";
 import { cn } from "@/lib/utils";
 
@@ -128,46 +120,7 @@ async function PairingsContent() {
               No pairings were found for this draw.
             </p>
           ) : (
-            <div className="overflow-hidden rounded-lg border border-pine-soft/15">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-pine-soft/5 hover:bg-pine-soft/5">
-                    <TableHead className="px-3">Giver</TableHead>
-                    <TableHead className="px-3">Gives to</TableHead>
-                    <TableHead className="px-3">Revealed</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {draw.assignments.map((assignment) => (
-                    <TableRow key={assignment.giverId}>
-                      <TableCell className="px-3 py-2.5">
-                        <p className="font-medium">{assignment.giverName}</p>
-                        <p className="text-xs text-pine-soft/55">
-                          {assignment.giverDepartment ?? "No department"}
-                        </p>
-                      </TableCell>
-                      <TableCell className="px-3 py-2.5">
-                        <p className="font-medium">{assignment.receiverName}</p>
-                        <p className="text-xs text-pine-soft/55">
-                          {assignment.receiverDepartment ?? "No department"}
-                        </p>
-                      </TableCell>
-                      <TableCell className="px-3 py-2.5">
-                        {assignment.revealedAt ? (
-                          <Badge className="bg-pine-soft text-cream">
-                            {new Date(assignment.revealedAt).toLocaleString()}
-                          </Badge>
-                        ) : (
-                          <Badge variant="outline" className="border-pine-soft/25">
-                            Not yet
-                          </Badge>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+            <PairingsTable assignments={draw.assignments} />
           )}
         </CardContent>
       </Card>

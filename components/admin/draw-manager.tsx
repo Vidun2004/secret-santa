@@ -24,6 +24,7 @@ import {
   type DrawActionState,
 } from "@/lib/actions/admin-draw";
 import type { DrawAssignment, DrawParticipant } from "@/lib/db/draw";
+import { PairingsTable } from "@/components/admin/pairings-table";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -46,14 +47,6 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 type ForcedPair = {
   giverId: string;
@@ -557,7 +550,9 @@ export function DrawManager({
             </div>
             <CardDescription className="text-pine-soft/65">
               Admin view. You can see who has whom and who has opened their
-              gift. Participants still only see their own person.
+              gift. Use <strong>Change</strong> to swap a pairing where neither
+              giver has revealed yet. Participants still only see their own
+              person.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
@@ -566,46 +561,7 @@ export function DrawManager({
                 No pairings were found for this draw.
               </p>
             ) : (
-              <div className="overflow-hidden rounded-lg border border-pine-soft/15">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-pine-soft/5 hover:bg-pine-soft/5">
-                      <TableHead className="px-3">Giver</TableHead>
-                      <TableHead className="px-3">Gives to</TableHead>
-                      <TableHead className="px-3">Reveal</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {assignments.map((assignment) => (
-                      <TableRow key={assignment.giverId}>
-                        <TableCell className="px-3 py-2.5">
-                          <p className="font-medium">{assignment.giverName}</p>
-                          <p className="text-xs text-pine-soft/55">
-                            {assignment.giverDepartment ?? "No department"}
-                          </p>
-                        </TableCell>
-                        <TableCell className="px-3 py-2.5">
-                          <p className="font-medium">{assignment.receiverName}</p>
-                          <p className="text-xs text-pine-soft/55">
-                            {assignment.receiverDepartment ?? "No department"}
-                          </p>
-                        </TableCell>
-                        <TableCell className="px-3 py-2.5">
-                          {assignment.revealedAt ? (
-                            <Badge className="bg-pine-soft text-cream">
-                              Revealed
-                            </Badge>
-                          ) : (
-                            <Badge variant="outline" className="border-pine-soft/25">
-                              Not yet
-                            </Badge>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+              <PairingsTable assignments={assignments} />
             )}
 
             <div className="flex flex-col gap-2 rounded-lg border border-santa-red/25 bg-santa-red/5 p-3">
