@@ -46,7 +46,8 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
   `force_swap_draw_assignments` lets an admin move a revealed giver as long as
   the partner is unrevealed. Verified with Umesh Sandaruwan ↔ Kasun Perera
   inside a rolled-back block (Umesh would take Nilantha Kumara, Kasun would take
-  Nethmi Sandeepani); live data stayed unchanged.
+  Nethmi Sandeepani); live data stayed unchanged and Umesh's original reveal
+  timestamp was preserved by the swap.
 - **Deployment:** hosted on Vercel and tested by the user on 2026-12-09;
   `NEXT_PUBLIC_SITE_URL` is set in Vercel. Before the real event, clear or
   update the deadline in `/admin/settings` and run `npm run db:clean` if the

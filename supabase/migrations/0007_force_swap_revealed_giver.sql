@@ -20,7 +20,10 @@ as $$
 declare
   receiver_a uuid;
   receiver_b uuid;
+  revealed_a timestamptz;
   revealed_b timestamptz;
+  created_a timestamptz;
+  created_b timestamptz;
 begin
   if giver_a is null or giver_b is null or giver_a = giver_b then
     raise exception 'Choose two different givers'
@@ -37,7 +40,7 @@ begin
       using errcode = 'P0001';
   end if;
 
-  select receiver_id into receiver_a
+  select receiver_id, revealed_at, created_at into receiver_a, revealed_a, created_a
   from public.draw_assignments
   where giver_id = giver_a;
 
@@ -46,7 +49,7 @@ begin
       using errcode = 'P0001';
   end if;
 
-  select receiver_id, revealed_at into receiver_b, revealed_b
+  select receiver_id, revealed_at, created_at into receiver_b, revealed_b, created_b
   from public.draw_assignments
   where giver_id = giver_b;
 
@@ -69,8 +72,11 @@ begin
   delete from public.draw_assignments
   where giver_id in (giver_a, giver_b);
 
-  insert into public.draw_assignments (giver_id, receiver_id)
-  values (giver_a, receiver_b), (giver_b, receiver_a);
+  -- Preserve revealed_at and created_at. giver_a keeps their existing reveal
+  -- timestamp (they already saw the old person); giver_b stays unrevealed.
+  insert into public.draw_assignments (giver_id, receiver_id, revealed_at, created_at)
+  values (giver_a, receiver_b, revealed_a, created_a),
+         (giver_b, receiver_a, revealed_b, created_b);
 end;
 $$;
 
