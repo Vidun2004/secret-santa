@@ -82,7 +82,7 @@ On the other computer:
 2. Run `npm install`.
 3. Copy `.env.example` to `.env.local` and fill in the values. To keep the same
    event data, reuse the same Supabase project URL and keys. For a clean event,
-   create a new Supabase project, run all six migrations, and create the admin
+   create a new Supabase project, run all seven migrations, and create the admin
    user (see **Supabase setup**).
 4. Run `npm run dev`, then check `npm test` and `npm run test:smoke`.
 5. For a clean rehearsal: on `/admin/draw` use **Reset draw** (type `RESET`),
@@ -137,6 +137,7 @@ the service role key, and RLS is enabled with no public policies.
    | 4 | `supabase/migrations/0004_onboarding.sql` | Self-registration: 4-digit access codes + consent fields |
    | 5 | `supabase/migrations/0005_registration_deadline.sql` | Optional registration closing deadline (`registration_closes_at`) |
    | 6 | `supabase/migrations/0006_swap_draw_assignments.sql` | `swap_draw_assignments()` RPC for correcting unrevealed pairings |
+   | 7 | `supabase/migrations/0007_force_swap_revealed_giver.sql` | `force_swap_draw_assignments()` RPC for correcting an already-revealed giver |
 
    If you use the Supabase CLI instead, the same files work as regular
    migrations (`supabase db push`).
@@ -172,8 +173,9 @@ the service role key, and RLS is enabled with no public policies.
 5. **Fix a pairing before reveal (optional).** On `/admin/pairings` or
    `/admin/draw`, click **Change** on an unrevealed pairing and pick a new person.
    The admin swap exchanges receivers with another unrevealed giver, so the
-   list stays complete. Anyone who has already revealed is locked and cannot be
-   moved.
+   list stays complete. If someone already revealed by mistake, **Force
+   change** can still move them, but the person swapping with them must be
+   unrevealed so their side stays secret.
 6. **Share the picker.** Participants go to `/` and log in with their code. They
    see the carousel, press **Pick my Secret Santa**, and get their person.
 7. **Track reveals.** `/admin/pairings` shows every giver → receiver and who has
@@ -256,7 +258,7 @@ smoke test treats that as expected.
 
 ### Prepare the production database first
 
-1. Create or pick the production Supabase project and run migrations `0001`–`0006`
+1. Create or pick the production Supabase project and run migrations `0001`–`0007`
    in the SQL editor.
 2. Create the admin user in **Authentication → Users** and add its email to
    `ADMIN_EMAILS`.

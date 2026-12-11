@@ -22,6 +22,7 @@ const forcedPairsSchema = z.array(forcedPairSchema).max(500);
 const changeReceiverSchema = z.object({
   giverId: z.uuid("Invalid giver."),
   receiverId: z.uuid("Invalid receiver."),
+  force: z.boolean().optional(),
 });
 
 function revalidateDrawScreens() {
@@ -154,7 +155,7 @@ export async function changeAssignmentReceiver(
     return { error: "That pairing change is not valid." };
   }
 
-  const { giverId, receiverId } = parsed.data;
+  const { giverId, receiverId, force = false } = parsed.data;
 
   if (giverId === receiverId) {
     return { error: "A participant cannot give to themselves." };
@@ -198,10 +199,10 @@ export async function changeAssignmentReceiver(
     return { error: "That assignment no longer exists. Refresh the page." };
   }
 
-  if (target.revealedAt) {
+  if (target.revealedAt && !force) {
     return {
       error:
-        "That person has already revealed their gift, so their pairing is locked.",
+        "That person has already revealed their gift. Use Force change and confirm to move it anyway.",
     };
   }
 
@@ -216,7 +217,11 @@ export async function changeAssignmentReceiver(
     };
   }
 
-  const { error: swapError } = await supabase.rpc("swap_draw_assignments", {
+  const rpcName = target.revealedAt
+    ? "force_swap_draw_assignments"
+    : "swap_draw_assignments";
+
+  const { error: swapError } = await supabase.rpc(rpcName, {
     giver_a: giverId,
     giver_b: partner.giverId,
   });
@@ -227,8 +232,16 @@ export async function changeAssignmentReceiver(
       swapError.message.includes("Could not find the function")
     ) {
       return {
+        error: target.revealedAt
+          ? "Forcing a revealed pairing is not enabled in the database yet. Run supabase/migrations/0007_force_swap_revealed_giver.sql in Supabase, then try again."
+          : "Pairing changes are not enabled in the database yet. Run supabase/migrations/0006_swap_draw_assignments.sql in Supabase, then try again.",
+      };
+    }
+
+    if (swapError.message.includes("taking the old receiver")) {
+      return {
         error:
-          "Pairing changes are not enabled in the database yet. Run supabase/migrations/0006_swap_draw_assignments.sql in Supabase, then try again.",
+          "The person who would take the old receiver has already revealed their gift. Pick someone who is still unrevealed.",
       };
     }
 

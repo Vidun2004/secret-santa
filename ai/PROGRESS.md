@@ -41,6 +41,12 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
   Verified `service_role` can execute `swap_draw_assignments`, `anon` cannot,
   and a real two-pairing swap inside a rolled-back block produced the correct
   receivers without changing live data.
+- **Live migration 0007:** applied on 2026-12-11 with
+  `supabase db query --linked -f supabase/migrations/0007_force_swap_revealed_giver.sql`.
+  `force_swap_draw_assignments` lets an admin move a revealed giver as long as
+  the partner is unrevealed. Verified with Umesh Sandaruwan ↔ Kasun Perera
+  inside a rolled-back block (Umesh would take Nilantha Kumara, Kasun would take
+  Nethmi Sandeepani); live data stayed unchanged.
 - **Deployment:** hosted on Vercel and tested by the user on 2026-12-09;
   `NEXT_PUBLIC_SITE_URL` is set in Vercel. Before the real event, clear or
   update the deadline in `/admin/settings` and run `npm run db:clean` if the
@@ -582,6 +588,11 @@ production URL exists yet.
   `swap_draw_assignments(uuid, uuid)` RPC so the swap is atomic (the
   `unique(receiver_id)` constraint would collide halfway through two updates).
   Applied to the live project on 2026-12-11; only `service_role` can execute it.
+- A revealed giver can be corrected with an explicit **Force change** and a
+  red warning in the dialog. The partner taking their old receiver must still
+  be unrevealed, so nobody sees a change they already viewed. This path calls
+  the separate `force_swap_draw_assignments(uuid, uuid)` RPC from migration
+  `0007_force_swap_revealed_giver.sql`, also applied live on 2026-12-11.
 - New UI: `components/admin/pairings-table.tsx`, reused by both screens.
 
 ### Admin stealth nav toggle (2026-12-10)

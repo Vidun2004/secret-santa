@@ -23,7 +23,7 @@ describe("getSwappableAssignments", () => {
     expect(options.map((option) => option.giverId)).toEqual(["c"]);
   });
 
-  it("returns nothing once the target has revealed", () => {
+  it("still offers unrevealed partners after the target has revealed", () => {
     const assignments = [
       assignment("a", "b", "2026-12-11T09:00:00.000Z"),
       assignment("b", "c"),
@@ -31,7 +31,9 @@ describe("getSwappableAssignments", () => {
       assignment("d", "a"),
     ];
 
-    expect(getSwappableAssignments(assignments[0]!, assignments)).toEqual([]);
+    const options = getSwappableAssignments(assignments[0]!, assignments);
+
+    expect(options.map((option) => option.giverId)).toEqual(["c"]);
   });
 
   it("skips a partner who has already revealed", () => {

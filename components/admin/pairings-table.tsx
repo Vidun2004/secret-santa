@@ -75,6 +75,7 @@ export function PairingsTable({
       const result = await changeAssignmentReceiver({
         giverId: target.giverId,
         receiverId: selected.receiverId,
+        force: Boolean(target.revealedAt),
       });
 
       if (result.error) {
@@ -136,14 +137,21 @@ export function PairingsTable({
                     )}
                   </TableCell>
                   <TableCell className="px-3 py-2.5 text-right">
-                    {assignment.revealedAt ? (
+                    {options.length === 0 ? (
                       <span className="text-xs font-medium text-pine-soft/50">
-                        Locked
+                        {assignment.revealedAt ? "Locked" : "No swap"}
                       </span>
-                    ) : options.length === 0 ? (
-                      <span className="text-xs font-medium text-pine-soft/50">
-                        No swap
-                      </span>
+                    ) : assignment.revealedAt ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="bg-[#ffd7d7] text-[#8f1d1d] hover:bg-[#ffc2c2]"
+                        onClick={() => openChangeDialog(assignment)}
+                      >
+                        <Pencil data-icon="inline-start" aria-hidden="true" />
+                        Force change
+                      </Button>
                     ) : (
                       <Button
                         type="button"
@@ -173,14 +181,29 @@ export function PairingsTable({
         {target ? (
           <DialogContent className="bg-cream text-pine-soft">
             <DialogHeader>
-              <DialogTitle>Change this pairing</DialogTitle>
+              <DialogTitle>
+                {target.revealedAt
+                  ? "Change a revealed pairing?"
+                  : "Change this pairing"}
+              </DialogTitle>
               <DialogDescription className="text-pine-soft/65">
-                {target.giverName} currently gives to {target.receiverName}.
-                Choose someone else and the person who had them will take{" "}
-                {target.receiverName} instead. Only pairings where both givers
-                have not revealed can move.
+                {target.revealedAt
+                  ? `${target.giverName} has already revealed and saw ${target.receiverName}. Choose a new person and the unrevealed giver who has them will take ${target.receiverName} instead.`
+                  : `${target.giverName} currently gives to ${target.receiverName}. Choose someone else and the person who had them will take ${target.receiverName} instead. Only unrevealed pairings can move.`}
               </DialogDescription>
             </DialogHeader>
+
+            {target.revealedAt ? (
+              <Alert variant="destructive">
+                <TriangleAlert aria-hidden="true" />
+                <AlertDescription>
+                  {target.giverName} has already seen their current person.
+                  Saving will show them someone else the next time they open
+                  their pick. The person swapping with them is still
+                  unrevealed, so their side stays secret.
+                </AlertDescription>
+              </Alert>
+            ) : null}
 
             <div className="space-y-2">
               <Label htmlFor="new-receiver">
@@ -235,7 +258,11 @@ export function PairingsTable({
                 onClick={saveChange}
                 disabled={!selected || pending}
               >
-                {pending ? "Saving..." : "Save change"}
+                {pending
+                  ? "Saving..."
+                  : target.revealedAt
+                    ? "Change anyway"
+                    : "Save change"}
               </Button>
             </DialogFooter>
           </DialogContent>
