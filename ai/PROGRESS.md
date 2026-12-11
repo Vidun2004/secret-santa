@@ -36,6 +36,12 @@ Only the user can move a phase to `CONFIRMED` (by saying `phase N confirmed`).
   unrevealed. Registration closed automatically at 04:30 UTC (10:00 AM Sri
   Lanka time). The home and register cards show the deadline in a gold
   neo-brutalist banner with a countdown chip.
+- **Live pairing correction (2026-12-11):** Umesh Sandaruwan (already
+  revealed) and Ajantha Sanjeewa (unrevealed) were force-swapped. Umesh now
+  gives to Kemantha Perera and Ajantha now gives to Nethmi Sandeepani. Umesh
+  kept his original reveal timestamp, Nethmi's own view (she gives to Umesh) is
+  unchanged, and the counts stayed at 39 assignments / 39 distinct receivers /
+  30 revealed / 0 self-pairs.
 - **Live migration 0006:** applied on 2026-12-11 with
   `supabase db query --linked -f supabase/migrations/0006_swap_draw_assignments.sql`.
   Verified `service_role` can execute `swap_draw_assignments`, `anon` cannot,
